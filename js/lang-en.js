@@ -253,6 +253,8 @@ export default {
     'ถาม Google AI': 'Ask Google AI',
     'Street View ใกล้สถานี': 'Street View near the station',
     'ขนาดตามจำนวนเตียง': 'Size by beds',
+    'บริบทพื้นที่: คนอายุ 60 ปีขึ้นไป': 'Area context: people aged 60 and over',
+    'คน · ทะเบียนราษฎร': 'people · civil register',
     'ขนาดตามจำนวนเตียง (แห่ง)': 'Size by beds (facilities)',
     'ไม่มีเตียงในตัวกรองนี้': 'No beds in this filter',
     'ไม่มีสถานพยาบาลในตัวกรองนี้': 'No facilities in this filter',

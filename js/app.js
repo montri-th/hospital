@@ -71,7 +71,9 @@ import {rampLegendHTML} from './scales.js';
 import {cueMarkup} from './cues.js';
 import {installFacilityLabels} from './labels.js';
 import {installTerrain, TERRAIN} from './shell/terrain.js';
-import {createCodec, createNavigator} from './shell/url.js';
+import {createCodec, createNavigator, parseTime} from './shell/url.js';
+import {LANG} from './shell/i18n.js';
+import {MEASURES, contextFile, trendAt, trendBlocks, trendSource, validTrend} from './trend-view.js';
 import {pageTitle} from './shell/title.js';
 
 const $ = id => document.getElementById(id);
@@ -100,6 +102,9 @@ const state = {
   blueBuildings: false, lastPreset: '',
   // Building camera: the x-ray solid, what was framed last ({id, key, refits}) and whether the user moved the map since.
   xray: null, framed: null, userCamera: false,
+  // People aged 60 and over in the area (TS-28): Administrative Area's population files, loaded per province the first
+  // time a view shows them; the range chip the reader chose; `t`, the period the address names (Christian era).
+  trend: {docs: new Map(), loading: new Set(), failed: new Set()}, trendChip: '', t: '',
 };
 
 /* ---------- address (citymeter-shell, js/shell/url.js) ---------- */
@@ -146,6 +151,7 @@ function saveURL() {
   const f = values(), p = new URLSearchParams();
   for (const [k, v] of Object.entries(f)) if (v) p.set(k, v);
   if (state.metric !== 'beds') p.set('metric', state.metric);
+  if (state.t) p.set('t', state.t);
   if (state.selectedArea) p.set('area', state.selectedArea);
   if (state.focusAreaIds.length) p.set('areas', state.focusAreaIds.join(','));
   else if (!state.autoFocus) p.set('areas', 'all');
@@ -341,6 +347,54 @@ function panelCtx() {
     sso: state.sso?.meta || null};
 }
 
+/* ---------- people aged 60 and over in the area (TS-28) ---------- */
+/** The name a trend file's area reads under: ประเทศไทย, the province, เขต/อำเภอ and the district (English where it exists). */
+function trendName(at, lang = LANG) {
+  if (at === 'TH') return lang === 'en' ? 'Thailand' : 'ประเทศไทย';
+  const [code, , district] = at.split('/');
+  if (!district) { const p = provinceByCode(code); return (lang === 'en' ? p?.en : p?.th) || code; }
+  const a = areaById(district);
+  if (!a) return at;
+  return lang === 'en' && a.nameEn ? a.nameEn : `${areaWord(a.province)}${a.name}`;
+}
+/**
+ * The reading for the overview (the country, or the province of the filter) or a district, with the source for the
+ * provenance line: the area's people aged 60 and over whatever the filters, because the files count people, never
+ * facilities. Starts the loads it still needs; the line shows once its file is in, the share once all three are.
+ */
+function trendCtx(area) {
+  const at = trendAt({province: area ? '' : values().province, area});
+  const docs = {};
+  for (const key of Object.keys(MEASURES)) {
+    const file = contextFile(at, key);
+    const doc = state.trend.docs.get(file);
+    if (doc) docs[key] = doc; else loadTrend(file, key);
+  }
+  if (!docs.older) return null;
+  const html = trendBlocks(docs, at, {chip: state.trendChip, t: state.t, nameOf: trendName, lang: LANG});
+  return html ? {html, source: trendSource(docs.older, LANG)} : null;
+}
+/** Fetch one file once; a failure is said once (`trend`) and the views go on without the section or the share. */
+function loadTrend(file, key) {
+  const t = state.trend;
+  if (t.docs.has(file) || t.loading.has(file) || t.failed.has(file)) return;
+  t.loading.add(file);
+  fetchJSON(file, {timeout: 90000})
+    .then(doc => {
+      if (!validTrend(doc, MEASURES[key].id)) throw new Error(`Invalid trend file ${file}`);
+      t.docs.set(file, doc);
+      if (state.data) renderPanel();
+    })
+    .catch(e => { t.failed.add(file); partial('trend'); console.warn('trend', e); })
+    .finally(() => t.loading.delete(file));
+}
+/** A range chip: redraw the reading with that range and keep the keyboard on the chip pressed. */
+function setTrendChip(chip) {
+  state.trendChip = chip;
+  renderPanel();
+  document.querySelector(`#panel-view [data-trend-chip="${CSS.escape(chip)}"]`)?.focus({preventScroll: true});
+}
+
 /** Rows for the province frames: current filters WITHOUT the province filter, so every frame keeps its own count. */
 function provinceScopeRows() {
   const f = {...values(), province: ''}, key = JSON.stringify(f);
@@ -371,6 +425,7 @@ function renderPanel(summary = summarize(state.rows)) {
   const {mode, id} = state.panel;
   renderCrumbs();
   const groups = state.data.groups, affiliations = state.data.affiliations, ctx = panelCtx(), metric = state.metric;
+  if (mode === 'area' || mode === 'overview') ctx.trend = trendCtx(mode === 'area' ? areaById(id) : null);
   let html = '';
   if (mode === 'area') html = renderArea(buildAreaProfile(state.scopeRows, id, state.index, groups, {metric, affiliations}), countClassOf, ctx);
   else if (mode === 'station') html = renderStation(state.stationProfile, ctx);
@@ -985,6 +1040,8 @@ function syncMetricSwitch() {
 }
 
 function onPanelAction(event) {
+  const chip = event.target.closest('[data-trend-chip]');
+  if (chip) { setTrendChip(chip.dataset.trendChip); return; }
   const target = event.target.closest('[data-action]');
   if (!target) return;
   const {action, id, value} = target.dataset;
@@ -1933,6 +1990,7 @@ function restoreFromURL() {
   for (const f of FIELDS) if (p.has(f)) { const v = f === 'province' ? provinceCodeFrom(p.get(f)) : p.get(f); if (f === 'search' || [...($(f).options || [])].some(o => o.value === v)) $(f).value = v; }
   if (['areas', 'mix', 'aff'].includes(p.get('view'))) state.view = p.get('view');
   if (p.get('metric') === 'count') state.metric = 'count';
+  state.t = p.get('t') && parseTime(p.get('t')) ? p.get('t') : '';
   if (p.get('area') && areaById(p.get('area'))) state.selectedArea = p.get('area');
   const areas = p.get('areas') || '';
   if (areas === 'all') { state.autoFocus = false; state.focusAreaIds = []; }
@@ -1948,7 +2006,7 @@ function restoreFromURL() {
 /** Browser back / forward (citymeter-shell): show the level the restored address names. */
 function restoreFromHistory() {
   for (const f of FIELDS) $(f).value = '';
-  Object.assign(state, {view: 'areas', metric: 'beds', selectedArea: '', focusAreaIds: [], autoFocus: true, panel: overviewPanel(), history: [], buildingSel: null});
+  Object.assign(state, {view: 'areas', metric: 'beds', selectedArea: '', focusAreaIds: [], autoFocus: true, panel: overviewPanel(), history: [], buildingSel: null, t: ''});
   restoreFromURL();
   $('toggle-3d').setAttribute('aria-pressed', String(state.view3d));
   update({fit: true});
@@ -2034,6 +2092,7 @@ const PARTIAL = {
   'units': ['รูปอาคารของ CityMETER', 'อาคารบางจังหวัดแสดงจากแผนที่ฐานแทนชุดอาคารของ CityMETER', 'CityMETER building shapes', 'Buildings in some provinces come from the basemap instead of the CityMETER set'],
   'basemap': ['แผนที่ฐาน', 'ถนน แหล่งน้ำ และอาคารพื้นหลังอาจไม่แสดง ข้อมูลในแผงและตารางยังใช้ได้', 'Basemap', 'Roads, water and background buildings may be missing; the panel and the table still work'],
   'data/sso-network.json': ['รายชื่อสถานพยาบาลหลักประกันสังคม', 'ตัวกรองและป้ายประกันสังคมไม่แสดง', 'Social Security main hospitals', 'The Social Security filter and labels are not shown'],
+  'trend': ['คนอายุ 60 ปีขึ้นไปของพื้นที่', 'ไม่แสดงคนอายุ 60 ปีขึ้นไปรายเดือน ตัวเลขสถานพยาบาลในแผงยังครบ', 'People aged 60 and over in the area', 'The monthly count of people aged 60 and over is not shown; the facility figures in the panel are complete'],
 };
 function partial(key) {
   const words = PARTIAL[key];
