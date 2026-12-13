@@ -209,9 +209,33 @@ export function decodeDataset(json, index) {
   return {meta: M, rows, groups, affiliations, levels, haStages, roles, stations, sources, dropped};
 }
 
+export const SSO_SCHEMA = 'citymeter-hospital-sso/1';
+/**
+ * Social Security main hospitals (Hospital 0.5.16; data/sso-network.json, built by scripts/build-sso.py from the
+ * research master's tab of the Social Security Office's yearly list): `row.sso` on each facility the list names a main
+ * hospital (สถานพยาบาลหลัก) for its year, joined by the reviewed facility key only, never by name. The capacity is the
+ * number the Office's list of private hospitals prints for the facility (persons, as of the list's date) or `full`;
+ * `network` is the list's asterisk (“มีสถานพยาบาลเครือข่าย”). A facility without the mark stays unmarked: the list
+ * names main hospitals and nothing else. Returns {year, meta, count}, or null for a missing file or another schema.
+ */
+export function attachSso(rows, json) {
+  if (json?.schema !== SSO_SCHEMA || !json.rows || typeof json.rows !== 'object' || !Number.isInteger(json.meta?.year)) return null;
+  const year = json.meta.year, byId = new Map(rows.map(r => [r.id, r]));
+  let count = 0;
+  for (const [key, v] of Object.entries(json.rows)) {
+    const r = byId.get(key);
+    if (!r || !Array.isArray(v)) continue;
+    const [rowId, code7, capacity, capacityState, network] = v;
+    r.sso = {year, rowId: rowId || '', code7: code7 || '', capacity: Number.isFinite(capacity) ? capacity : null,
+      capacityState: ['measured', 'full'].includes(capacityState) ? capacityState : 'not_listed', network: network === 1};
+    count++;
+  }
+  return {year, meta: json.meta, count};
+}
+
 /**
  * Shared filter used by map, counters, charts, panel and table.
- * f = {search, group, size, province, aff}.
+ * f = {search, group, size, province, aff, sso}.
  * Area selection and area focus are applied by the caller (row scopes, see app.js).
  */
 export function filterRows(rows, f = {}) {
@@ -222,6 +246,7 @@ export function filterRows(rows, f = {}) {
     if (f.size && r.size !== f.size) return false;
     if (f.province && r.province !== f.province) return false;
     if (f.aff && r.affId !== f.aff) return false;
+    if (f.sso && String(r.sso?.year || '') !== String(f.sso)) return false;
     return terms.every(t => r.haystack.includes(t));
   });
 }

@@ -102,10 +102,10 @@ const SITE_WORD = Object.freeze({regional: 'โรงพยาบาล', privat
  * `data-prov`, its word for screen readers), then the method link. Rail, accreditation and price sources join the
  * source part when the view shows them.
  */
-export function provenance(ctx = {}, boundary = '', {rail = false, quality = false, price = false, services = false, site = null} = {}) {
+export function provenance(ctx = {}, boundary = '', {rail = false, quality = false, price = false, services = false, sso = false, site = null} = {}) {
   const meta = ctx.meta || {};
   const sources = ['CityMETER Hospital', 'ทะเบียน HCODE',
-    quality ? 'HA · JCI' : '', price ? 'DIT' : '', services ? 'สปสช. · เว็บผู้ให้บริการ' : '',
+    quality ? 'HA · JCI' : '', price ? 'DIT' : '', services ? 'สปสช. · เว็บผู้ให้บริการ' : '', sso ? 'ประกันสังคม' : '',
     rail ? `CityMETER Transit ${thaiDate(meta.context?.rail?.asOf || '')}`.trim() : '',
     site ? `ไซต์ ${site.source || 'งานวิจัย'} ${thaiDate(site.on || '')}`.trim() : ''].filter(Boolean);
   return `<p class="hint panel-foot provenance"><span class="prov-part" data-prov="dataset">${pic('dataset')}<span class="sr-only">ชุดข้อมูล </span>CityMETER Hospital</span> <span class="prov-part" data-prov="source"><span class="sr-only">แหล่ง</span>จาก ${esc(sources.join(' · '))}</span><span class="prov-part" data-prov="date">${pic('date')}<span class="sr-only">ตรวจ </span>${esc(thaiDate(meta.checkedOn || ''))}</span><span class="prov-part" data-prov="boundary">${pic('area')}<span class="sr-only">ขอบเขต </span>${esc(boundary)}</span><span class="prov-part prov-method"><a href="${METHOD_URL}" target="_blank" rel="noopener">วิธีนับ</a></span></p>`;
@@ -498,6 +498,9 @@ export function renderFacility(d, ctx = {}) {
   const haChip = r.ha ? `<span class="fact-chip" title="มาตรฐาน HA ที่เผยแพร่${r.ha.to ? ` · ช่วงรับรองถึง ${esc(thaiDate(r.ha.to))}` : ''}">${pic('accredit')}${esc(r.ha.th)}${r.ha.to ? ` · ถึง ${nw(esc(thaiDate(r.ha.to)))}` : ''}</span>` : '';
   const jciChip = r.jci.length ? `<span class="fact-chip" title="${esc(r.jci.map(j => j.programme).join(' · '))}">${pic('accredit')}JCI${r.jci.length > 1 ? ` · ${num(r.jci.length)} โปรแกรม` : ''}</span>` : '';
   const roleChip = r.role ? `<span class="fact-chip" title="บทบาทในเครือข่ายหน่วยบริการ สปสช. (CityMETER Hospital)">${pic('network')}${esc(r.role.th)}</span>` : '';
+  // A Social Security main hospital of the year's list (Hospital 0.5.16): the chip opens every facility on that list.
+  const sso = r.sso || null, ssoYear = sso ? esc(String(sso.year)) : '';
+  const ssoChip = sso ? `<button type="button" class="fact-chip" data-action="filter-sso" data-value="${ssoYear}" title="สถานพยาบาลหลักประกันสังคม ปี ${ssoYear} · ดูทุกแห่งในรายชื่อนี้">${pic('network')}ประกันสังคม ${ssoYear}</button>` : '';
   const railChip = r.rail ? `<button type="button" class="fact-chip" data-action="select-station" data-id="${esc(r.rail.station.id)}" title="สถานีที่เปิดแล้วที่ใกล้ที่สุด · ระยะตรง">${pic('rail')}${esc(stationShort(r.rail.station))} ${nw(esc(meters(r.rail.m)))}</button>` : '';
   const nextChip = r.railNext && (!r.rail || r.railNext.m < r.rail.m)
     ? `<span class="fact-chip" title="สถานีที่กำลังสร้างที่ใกล้ที่สุด · ระยะตรง">${pic('construction')}${esc(stationShort(r.railNext.station))} ${nw(esc(meters(r.railNext.m)))} · กำลังสร้าง</span>` : '';
@@ -517,7 +520,7 @@ export function renderFacility(d, ctx = {}) {
         <p class="eyebrow eyebrow-cue">${esc(d.group?.th || '')}${r.rawType && r.rawType !== d.group?.th ? ` · ${esc(r.rawType)}` : ''}</p>
         <h2>${esc(r.name || 'ไม่มีชื่อ')}</h2>
         ${subLine(r, 'branch-name', 'p')}</div></div>
-      <div class="fact-chips">${bedsChip}${areaChip}${affChip}${levelChip}${haChip}${jciChip}${roleChip}${siteChip}${railChip}${nextChip}${buildingChip}${cancelled}${coords ? '' : '<span class="fact-chip is-quiet">ไม่มีหมุด</span>'}</div>
+      <div class="fact-chips">${bedsChip}${areaChip}${affChip}${levelChip}${haChip}${jciChip}${roleChip}${ssoChip}${siteChip}${railChip}${nextChip}${buildingChip}${cancelled}${coords ? '' : '<span class="fact-chip is-quiet">ไม่มีหมุด</span>'}</div>
       ${actionBar({kind: 'facility', row: r, area: d.area ? {place: `${w.area}${d.area.name}`, province: prov} : r.province ? {place: '', province: prov} : null,
         point: hasPoint(r) ? {lat: r.latitude, lon: r.longitude, role: 'point'} : null})}
       <details class="source-details"><summary>ที่มาและพิกัด</summary>
@@ -533,6 +536,7 @@ export function renderFacility(d, ctx = {}) {
           ${r.jci.length ? `<dt>JCI</dt><dd>${r.jci.map(j => `${esc(j.programme)}${j.on ? ` · มีผล ${nw(esc(thaiDate(j.on)))}` : ''}`).join('<br>')}</dd>` : ''}
           ${r.basket || r.ref ? `<dt>ราคาแล็บ</dt><dd>${link(meta.basket?.source || 'https://hospitals.dit.go.th/', 'กรมการค้าภายใน (DIT)')}${meta.basket?.checkedOn?.length ? ` · ตรวจ ${nw(esc(thaiDate(meta.basket.checkedOn.at(-1))))}` : ''} · วันที่มีผลไม่ระบุในแหล่ง</dd>` : ''}
           ${r.svc?.on ? `<dt>บริการ</dt><dd>ตรวจ ${nw(esc(thaiDate(r.svc.on)))}</dd>` : ''}
+          ${sso ? `<dt>ประกันสังคม</dt><dd>${ssoFacts(sso, ctx.sso || {})}</dd>` : ''}
           ${r.registry ? `<dt>สถานะรหัส</dt><dd>${r.registry === 'cancelled' ? 'ยกเลิก' : 'กำลังใช้งาน'} · ทะเบียน HCODE</dd>` : ''}
           ${r.site ? `<dt>ไซต์</dt><dd>${nw(`${num(r.site.n)} อาคาร`)} · ${esc(r.site.source || 'งานวิจัย')}${r.site.url ? ` · ${link(r.site.url, 'หน้าอ้างอิง')}` : ''}${r.site.credit ? ` · ${link(r.site.credit.url, r.site.credit.text)}` : ''}${r.site.on ? ` · ${nw(esc(thaiDate(r.site.on)))}` : ''}</dd>` : ''}
         </dl>
@@ -542,7 +546,22 @@ export function renderFacility(d, ctx = {}) {
     ${priceSection(r, meta)}
     ${serviceSection(r)}
     ${compsetSection(d.compset, d.group?.th)}
-    ${provenance(ctx, d.area ? `${w.area}${d.area.name} ${prov}` : prov || 'ไม่ระบุจังหวัด', {rail: Boolean(r.rail || r.railNext), quality: Boolean(r.ha || r.jci.length), price: Boolean(r.basket || r.ref), services: Boolean(r.svc), site: r.site || null})}`;
+    ${provenance(ctx, d.area ? `${w.area}${d.area.name} ${prov}` : prov || 'ไม่ระบุจังหวัด', {rail: Boolean(r.rail || r.railNext), quality: Boolean(r.ha || r.jci.length), price: Boolean(r.basket || r.ref), services: Boolean(r.svc), sso: Boolean(sso), site: r.site || null})}`;
+}
+
+/**
+ * The Social Security row of a facility's source details (Hospital 0.5.16): main hospital of the year, the list's
+ * asterisk, what the Office's list of private hospitals prints for it with that list's date, and both lists.
+ */
+export function ssoFacts(s, meta = {}) {
+  const on = meta.capacity?.asOf ? ` ณ ${nw(esc(thaiDate(meta.capacity.asOf)))}` : '';
+  // The two short phrases keep to one line (Thai line breaking cut “เครือข่าย” in two at 270 px).
+  const parts = [nw(`สถานพยาบาลหลัก ปี ${esc(String(s.year))}`)];
+  if (s.network) parts.push(nw('มีสถานพยาบาลเครือข่าย'));
+  if (s.capacityState === 'measured' && Number.isFinite(s.capacity)) parts.push(`<span>รับผู้ประกันตนได้ ${nw(`${num(s.capacity)} คน`)}${on}</span>`);
+  else if (s.capacityState === 'full') parts.push(`<span>รับผู้ประกันตนเต็ม${on}</span>`);
+  const lists = [link(meta.list?.url, `รายชื่อ ปี ${s.year}`), s.capacityState === 'not_listed' ? '' : link(meta.capacity?.url, 'จำนวนที่รับได้')];
+  return [...parts, ...lists.filter(Boolean)].join(' · ');
 }
 
 /* ---------- Active filter chips ---------- */
@@ -555,5 +574,6 @@ export function renderFilterChips(values, labels) {
   if (values.size) push('size', labels.size[values.size] || values.size);
   if (values.province) push('province', labels.province[values.province] || values.province);
   if (values.aff) push('aff', labels.aff[values.aff] || values.aff);
+  if (values.sso) push('sso', labels.sso?.[values.sso] || `ประกันสังคม ${values.sso}`);
   return chips.length ? `<ul class="filter-chips" aria-label="ตัวกรองที่ใช้อยู่">${chips.join('')}<li><button type="button" class="filter-chip clear-all" data-action="clear-filter" data-id="all">ล้างทั้งหมด</button></li></ul>` : '';
 }

@@ -47,7 +47,7 @@
  * entry per level (the back button goes up a level).
  */
 import {registerDataNames} from './lang.js';
-import {provinces as provinceList, provinceByCode, provinceCodeFrom, setProvinces, decodeDataset, filterRows, summarize, hasPoint, unitWords, rowValue, SIZE_BANDS, pinRadius, PIN_MIN_RADIUS} from './model.js';
+import {provinces as provinceList, provinceByCode, provinceCodeFrom, setProvinces, decodeDataset, attachSso, filterRows, summarize, hasPoint, unitWords, rowValue, SIZE_BANDS, pinRadius, PIN_MIN_RADIUS} from './model.js';
 import {buildAreaIndex, areaWord, areaLocator, recordBounds} from './areas.js';
 import {summarizeAreaInsight, filterAreaRows} from './area-insight.js';
 import {renderInsightChart} from './charts.js';
@@ -75,9 +75,9 @@ import {createCodec, createNavigator} from './shell/url.js';
 import {pageTitle} from './shell/title.js';
 
 const $ = id => document.getElementById(id);
-const FIELDS = ['search', 'group', 'size', 'province', 'aff'];
+const FIELDS = ['search', 'group', 'size', 'province', 'aff', 'sso'];
 /** Filters that remove rows from a district (the province does not narrow its own districts). */
-const NARROWING = ['search', 'group', 'size', 'aff'];
+const NARROWING = ['search', 'group', 'size', 'aff', 'sso'];
 const BANGKOK = {center: [100.56, 13.735], zoom: 11.5};
 /** Release tag of this module (index.html import map) — also versions the province frame files. */
 const RELEASE = (() => { try { return new URL(import.meta.url).searchParams.get('v') || ''; } catch { return ''; } })();
@@ -87,7 +87,7 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mobilePortrait = () => matchMedia('(max-width: 760px) and (orientation: portrait)').matches;
 
 const state = {
-  data: null, index: null, provincesGeo: null, frames: null,
+  data: null, index: null, provincesGeo: null, frames: null, sso: null,
   scopeRows: [], baseRows: [], rows: [], insight: null,
   view: 'areas', page: 0, metric: 'beds', stationById: new Map(), stationProfile: null, stations: null,
   focusAreaIds: [], autoFocus: true, focusIds: [], selectedArea: '', selectedId: '',
@@ -220,7 +220,8 @@ function update({fit = false} = {}) {
   $('filter-count').textContent = activeFilterCount(f) ? String(activeFilterCount(f)) : '';
   $('filter-chips').innerHTML = renderFilterChips(f, {
     group: Object.fromEntries(state.data.groups.map(g => [g.id, g.th])), size: Object.fromEntries(SIZE_BANDS.map(b => [b.id, b.th])),
-    province: Object.fromEntries(provinceList().map(p => [p.code, p.th])), aff: Object.fromEntries(state.data.affiliations.map(a => [a.id, a.th]))});
+    province: Object.fromEntries(provinceList().map(p => [p.code, p.th])), aff: Object.fromEntries(state.data.affiliations.map(a => [a.id, a.th])),
+    sso: state.sso ? {[String(state.sso.year)]: `ประกันสังคม ${state.sso.year}`} : {}});
   renderPanel(s);
   renderLegend();
   syncMetricSwitch();
@@ -336,7 +337,8 @@ const countClassOf = a => state.areaModel?.byId.get(a.id)?.fill || 'var(--scale-
 function panelCtx() {
   const f = values();
   const osm = /planet\/(\d{4})(\d{2})(\d{2})_/.exec(state.tileTemplate || '');
-  return {meta: state.data.meta || {}, unit: unit(), index: state.index, filtered: NARROWING.some(k => f[k]), osmDate: osm ? `${osm[1]}-${osm[2]}-${osm[3]}` : ''};
+  return {meta: state.data.meta || {}, unit: unit(), index: state.index, filtered: NARROWING.some(k => f[k]), osmDate: osm ? `${osm[1]}-${osm[2]}-${osm[3]}` : '',
+    sso: state.sso?.meta || null};
 }
 
 /** Rows for the province frames: current filters WITHOUT the province filter, so every frame keeps its own count. */
@@ -936,6 +938,22 @@ function filterAff(id) {
   $('panel').scrollTop = 0;
 }
 
+/**
+ * The Social Security chip of a facility (Hospital 0.5.16): every main hospital of that year's list, in the overview —
+ * the same move as an affiliation chip.
+ */
+function filterSso(year) {
+  if (![...$('sso').options].some(o => o.value === year)) return;
+  $('sso').value = year;
+  state.selectedArea = '';
+  state.focusAreaIds = [];
+  state.panel = overviewPanel();
+  state.history = [];
+  update({fit: true});
+  openMobilePanel();
+  $('panel').scrollTop = 0;
+}
+
 /** A group bar in a panel: filter to that facility group, staying in the open district or station. */
 function filterGroup(id) {
   if (![...$('group').options].some(o => o.value === id)) return;
@@ -977,6 +995,7 @@ function onPanelAction(event) {
     case 'select-station': selectStation(id); break;
     case 'select-province': selectProvince(id); break;
     case 'filter-aff': filterAff(value); break;
+    case 'filter-sso': filterSso(value); break;
     case 'filter-group': filterGroup(value); break;
     case 'set-metric': setMetric(value); break;
     case 'back': goBack(); break;
@@ -1901,6 +1920,9 @@ function refreshOptionCounts() {
   setOptions('size', SIZE_BANDS.map(b => [b.id, `${b.th} (${num(sizes.get(b.id) || 0)})`]));
   setOptions('province', [...provinceList()].sort((a, b) => COLLATOR.compare(a.th, b.th)).map(p => [p.code, `${p.th} (${num(provinces.get(p.code) || 0)})`]));
   setOptions('aff', state.data.affiliations.map(a => [a.id, `${a.th} (${num(affs.get(a.id) || 0)})`]));
+  // Social Security main hospitals (data/sso-network.json): one option for the list's year; none when the file is missing.
+  setOptions('sso', state.sso ? [[String(state.sso.year), `สถานพยาบาลหลัก ปี ${state.sso.year} (${num(state.sso.count)})`]] : []);
+  $('sso').disabled = !state.sso;
   $('category-items').innerHTML = state.data.groups.map(g => `<span>${cueMarkup(g.series)}${esc(g.th)}</span>`).join('');
   // The closed key shows the shapes themselves (symbols before words).
   $('category-cues').innerHTML = state.data.groups.map(g => cueMarkup(g.series)).join('');
@@ -2011,6 +2033,7 @@ const PARTIAL = {
   'frames': ['เส้นขอบเขต/อำเภอ', 'บางจังหวัดไม่แสดงเส้นขอบเขต/อำเภอบนแผนที่', 'District outlines', 'Some provinces show no district outlines on the map'],
   'units': ['รูปอาคารของ CityMETER', 'อาคารบางจังหวัดแสดงจากแผนที่ฐานแทนชุดอาคารของ CityMETER', 'CityMETER building shapes', 'Buildings in some provinces come from the basemap instead of the CityMETER set'],
   'basemap': ['แผนที่ฐาน', 'ถนน แหล่งน้ำ และอาคารพื้นหลังอาจไม่แสดง ข้อมูลในแผงและตารางยังใช้ได้', 'Basemap', 'Roads, water and background buildings may be missing; the panel and the table still work'],
+  'data/sso-network.json': ['รายชื่อสถานพยาบาลหลักประกันสังคม', 'ตัวกรองและป้ายประกันสังคมไม่แสดง', 'Social Security main hospitals', 'The Social Security filter and labels are not shown'],
 };
 function partial(key) {
   const words = PARTIAL[key];
@@ -2020,10 +2043,11 @@ function partial(key) {
 
 async function init() {
   try {
-    const [rowsJSON, indexJSON, provincesJSON] = await Promise.all([
+    const [rowsJSON, indexJSON, provincesJSON, ssoJSON] = await Promise.all([
       fetchJSON('data/hospitals.json', {timeout: 30000}),
       fetchJSON('data/area-index.json', {timeout: 30000}),
       fetchJSON('data/provinces.geojson', {timeout: 30000}).catch(e => { partial('data/provinces.geojson'); console.warn('Province frames unavailable', e); return null; }),
+      fetchJSON('data/sso-network.json', {timeout: 30000}).catch(e => { console.warn('Social Security list unavailable', e); return null; }),
     ]);
     if (!Array.isArray(indexJSON?.provinces) || !indexJSON.provinces.length || !Array.isArray(indexJSON?.areas?.id)) {
       const e = new Error('Invalid area index'); e.resource = 'data/area-index.json'; e.phase = 'data-schema'; throw e;
@@ -2036,6 +2060,9 @@ async function init() {
     state.stationById = new Map(state.data.stations.map(s => [s.id, s]));
     if (state.data.dropped) console.warn('Rows outside the area index', state.data.dropped);
     state.rowById = new Map(state.data.rows.map(r => [r.id, r]));
+    // Social Security main hospitals (Hospital 0.5.16): optional — without it the filter and the chips stay away.
+    state.sso = attachSso(state.data.rows, ssoJSON);
+    if (!state.sso) partial('data/sso-network.json');
     state.frames = createFrameStore({index: state.index, fetchJSON, version: RELEASE, onLoad: onFramesLoaded,
       onError: (code, e) => { partial('frames'); console.warn('Province outlines unavailable', code, e); $('map-status').dataset.framesError = code; }});
     // Buildings per area (owner 2026-11-01, point 3): which อปท./เขต draw CityMETER Building V4 (js/shell/building-units.js).
