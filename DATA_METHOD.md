@@ -18,6 +18,7 @@ constants.
 - **มาตรฐาน HA / JCI** = หลักฐานที่สถาบันรับรองเผยแพร่ (ขั้น HA และวันที่ออก–หมดอายุ, โปรแกรม JCI และวันที่มีผล) ไม่ใช่อันดับคุณภาพหรือผลการรักษา สถานพยาบาลที่ไม่มีชิปมาตรฐานคือไม่พบหลักฐานในชีต ไม่ได้แปลว่าไม่ผ่านมาตรฐาน
 - **ราคาแล็บ 6 รายการ** = ราคาที่กรมการค้าภายใน (DIT) เผยแพร่ของ CBC · ตรวจปัสสาวะ · ไขมันในเลือด · BUN · ครีเอตินิน · น้ำตาลในเลือด ตรวจ 31 ต.ค. 2569 วันที่มีผลไม่ระบุในแหล่ง ผลรวมและระดับ (ต่ำมาก…สูงมาก) เทียบกับ 262 แห่งที่มีครบ 6 รายการเท่านั้น ไม่ใช่ราคาทั้งโรงพยาบาล ค่ารักษาจริง หรือแพ็กเกจ แสดงรายแห่ง ไม่รวมหรือเฉลี่ยข้ามแห่ง
 - **บริการ** = สาขาที่เว็บไซต์ของผู้ให้บริการระบุ บริการตามทะเบียน สปสช. และโปรแกรมที่ได้รับรอง ตามที่ชีตบันทึก (1,409 แห่ง) ไม่มีรายการ ≠ ไม่มีบริการ
+- **ประกันสังคม 2569** = สถานพยาบาลที่สำนักงานประกันสังคมระบุเป็นสถานพยาบาลหลักใน “รายชื่อสถานพยาบาลประกันสังคม ประจำปี 2569 แยกตามจังหวัด” (ประกาศ 23 ธ.ค. 2568) จับคู่กับรายการของชุดข้อมูลทีละแถวด้วยรหัสที่ตรวจแล้ว ไม่ใช้ชื่อ (273 แห่ง 77 จังหวัด, §7d) สถานพยาบาลที่ไม่มีป้ายไม่ได้แปลว่าไม่รับผู้ประกันตน รายชื่อนี้ระบุเฉพาะสถานพยาบาลหลัก กรณีฉุกเฉิน การส่งต่อ และสถานพยาบาลเครือข่ายอยู่นอกรายชื่อ · **มีสถานพยาบาลเครือข่าย** = เครื่องหมาย * ในรายชื่อ (เชิงอรรถ “*มีสถานพยาบาลเครือข่าย”) · **รับผู้ประกันตนได้ N คน** = ตัวเลขในรายชื่อสถานพยาบาลเอกชนที่ผู้ประกันตนต้องการเปลี่ยน/เลือก ข้อมูล ณ 1 พ.ย. 2569 (สำนักจัดระบบบริการทางการแพทย์) มีเฉพาะสถานพยาบาลเอกชน 99 แห่ง (98 แห่งพิมพ์ตัวเลข 1 แห่งพิมพ์ว่า “เต็ม”) แหล่งระบุว่าจำนวนนี้เพิ่มหรือลดตลอดเวลา ไม่ใช่จำนวนเตียง จำนวนผู้ประกันตนที่เลือกอยู่ หรือส่วนแบ่ง ไม่รวมข้ามแห่ง
 - **เครือข่าย สปสช.** = บทบาทของหน่วยบริการในข้อมูลเปิดเครือข่ายหน่วยบริการ สปสช. (mastercupuc ปีงบ 2568 ไตรมาส 3) ตามที่ CityMETER production จัดกลุ่ม: หน่วยบริการประจำ / แม่ข่าย · หน่วยปฐมภูมิ · หน่วยรับส่งต่อเฉพาะ · ไม่พบในเครือข่าย
 - **คู่เทียบ** = สถานพยาบาลประเภทเดียวกัน เตียงครึ่งเท่าถึงสองเท่า ในระยะตรง 5 กม. (ไม่มีเตียง: ประเภทเดียวกันใน 2 กม.) เรียงใกล้ก่อน เป็นรายชื่อเริ่มต้นสำหรับเทียบ ไม่ใช่ชุดคู่แข่งหรือเครือข่ายส่งต่อที่ยืนยันแล้ว
 - **ชื่อตามทะเบียน** = ชื่อเต็มที่ทะเบียนใช้ แสดงใต้ชื่อเมื่อต่างกัน (เช่นโรงพยาบาลเอกชนที่ทะเบียนต่อท้ายประเภทใบอนุญาต “โรงพยาบาลทั่วไปขนาดใหญ่”) ค้นด้วยชื่อใดก็เจอ
@@ -37,6 +38,7 @@ constants.
 | District outlines | Display geometry per province (`data/frames/{CODE}.json`) and province frames (`data/provinces.geojson`), copied unchanged from CityMETER · Hotel 0.3.6 (built by `scripts/build-boundaries.py` from production base info); receipts re-fetched 2026-11-05 (same SHA-256) | Yes |
 | CityMETER · Transit | `montri-th/transit` `data/transit.json`, commit `5f5232d` and SHA-256 in `meta.context.rail` (release `transit-data-2026-10-31-r1`, as of 2026-10-31): 145 operating and 81 under-construction stations | Station id, name, line labels, status and reference point |
 | Building units | `data/building-units/` copied from CityMETER · Hotel 0.3.6: per อปท./เขต holding a hotel, CityMETER Building V4 or OpenStreetMap (§7b) | Yes |
+| Social Security main hospitals | The Social Security Office's “รายชื่อสถานพยาบาลประกันสังคม ประจำปี 2569 แยกตามจังหวัด” (announced 23 Dec 2568 BE, SHA-256 in `data/sso-network.json → meta.list`) and its list of private hospitals insured persons can change to or choose, as of 1 Nov 2569 BE (`meta.capacity`), entered row by row into the research master's tab `23_SSO_NETWORK_2569` and reviewed (§7d) | The facility key, the tab's row id, the Office's 7-digit code of a private hospital, the number its list prints (or full) and the asterisk; not the tab, its match evidence or its notes |
 
 The rows' own sources are those the sheet lists (`10_SOURCES`, 1,824 sources): the CityMETER production Hospital dataset
 (12,516 rows, legacy facility types T3–T8), the MOPH health-facility register HCODE (29,312 rows production does not
@@ -223,12 +225,44 @@ their automatic source `osm_polygon_auto`. To building the OpenStreetMap side of
   map attribution names OpenStreetMap). The areas themselves stay in the sheet. Before the sites are used outside the demo,
   the ODbL terms for a derived database go to legal review.
 
+## 7d. Social Security main hospitals (0.5.16)
+
+At the owner's request, the facilities the Social Security Office names as main hospitals (สถานพยาบาลหลัก) for 2569 BE
+are marked, in this demo and in every page that carries it.
+
+- **Input**: the research master's tab `23_SSO_NETWORK_2569`, one row per hospital of the Office's list by province
+  (273 rows, 77 provinces; Bangkok printed in two groups, 22 government and 28 private), with its page, the list's
+  affiliation tag and asterisk, and for the 99 private hospitals the Office's 7-digit code and the number of insured
+  persons its list of 1 Nov 2569 BE prints (98 numbers, one “เต็ม”; 3,804,381 persons in all). Each row carries the
+  candidate facility of this dataset and the evidence of the match. Read back on 2026-12-13 as displayed (rows as
+  canonical JSON, SHA-256 `meta.research.rowsSha256`) and reduced to one line per hospital (`meta.research.crosswalkSha256`).
+- **Review** (2026-12-13, every row): the key is a row of `data/hospitals.json` (273/273, no key twice), the row's province
+  is the province the list prints it under (273/273) and its affiliation agrees with the list's public/private group
+  (273/273); the five names that read least alike were checked against the register name (`nameOff`); every row with a
+  capacity is a private hospital. The rows per province were compared with the list itself for nine provinces on its
+  page 3 (all equal); the other provinces rest on the tab's own row numbers. One row was ambiguous: the list's
+  จุฬารัตน์ 3 อินเตอร์ (Samut Prakan) is joined to the register's active code `HCODE-HA0000008`, which has no pin; production's
+  `CMH-11771` carries a pin under a code the register has cancelled (§9).
+- **Build**: `scripts/build-sso.py` checks every line again (key, province, code and capacity agree) and writes
+  `data/sso-network.json` (`citymeter-hospital-sso/1`): `meta` (the two lists with their URLs and SHA-256, the tab, the
+  counts, the footnote and the meaning in Thai and English) and `rows[facility key] = [rowId, code7, capacity,
+  capacityState, network]`. The join is by key only, never by name. 268 of the 273 have a pin; the other 5 count in
+  their district and lists like every register row.
+- **Page**: an optional file (`PARTIAL`: without it the filter and the chips stay away). The filter “ประกันสังคม” (`f.sso=2569`)
+  keeps the listed facilities; a listed facility reads the chip “ประกันสังคม 2569”, which opens every facility of the list,
+  a “ประกันสังคม” row in its source details (main hospital of the year · network · what the private list prints with its
+  date · both lists) and “ประกันสังคม” in its provenance line. A facility without the mark reads as before: nothing on
+  screen says it refuses insured persons (วิธีนับ, above).
+- **Next year**: the 2570 BE list goes into the next free tab of the research master the same way, is reviewed the same
+  way and replaces this file; the year in the filter follows the file.
+
 ## 8. Not published
 
 Addresses, licence codes, phone numbers, operator groups, researcher notes, review and data-gap codes, identity and
 operation evidence states, matching rules, raw source records (`99_SOURCE_OBSERVATIONS`), the review queue and data-gap
-tabs, the internal sheet, its tabs as read, private Drive/Sheet URLs, and of `49_SITE_BOUNDARY_CHECK` the boundary,
-the notes, the main-building note and the checker (`meta.excludedFields`). Source links are public
+tabs, the internal sheet, its tabs as read, private Drive/Sheet URLs, of `49_SITE_BOUNDARY_CHECK` the boundary,
+the notes, the main-building note and the checker, and of `23_SSO_NETWORK_2569` the names as the list prints them, the
+match evidence, the other candidates and the notes (`meta.excludedFields` of each data file). Source links are public
 https pages; production rows link to the same district on CityMETER production (`?d=hospital`), never to its API.
 
 ## 9. Research follow-ups (reported, not patched in `data/`)
@@ -247,6 +281,8 @@ https pages; production rows link to the same district on CityMETER production (
   wider than 1,100 m. A layout check turns a row into `osm_polygon+site_layout`.
 - โรงพยาบาลรามาธิบดีจักรีนฤบดินทร์ (CMH-41373, Samut Prakan) has its pin inside Ramathibodi's Bangkok campus.
 - One HA directory category reads as published (“HA Accreditation2”, 1 row) until the sheet names its stage.
+- Social Security 2569 (§7d): จุฬารัตน์ 3 อินเตอร์ is marked on the register's active code `HCODE-HA0000008` (no pin); production's
+  `CMH-11771` has the pin under a cancelled code. Which record the map should mark is open.
 
 ## 10. Rebuild
 
@@ -259,6 +295,8 @@ python3 -I scripts/build-data.py --tabs $BUILD/tabs --api $BUILD/api --points $B
     --index data/area-index.json --transit <montri-th/transit checkout> --out .
 # campus sites: the CSV export of the live 49_SITE_BOUNDARY_CHECK tab (or --sites <CSV> on build-data.py)
 python3 -I scripts/apply-sites.py --sites <49_SITE_BOUNDARY_CHECK.csv>
+# Social Security main hospitals: the 23_SSO_NETWORK_2569 tab read back and reduced to one line per hospital (§7d)
+python3 -I scripts/build-sso.py --crosswalk <reduced tab> --rows-sha256 <SHA-256 of the tab rows> --read-on <YYYY-MM-DD>
 python3 scripts/build-pictogram-font.py <MaterialSymbolsRounded[FILL,GRAD,opsz,wght].ttf>
 npm test
 ```

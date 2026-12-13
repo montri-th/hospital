@@ -3,7 +3,7 @@ import {readFileSync, readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {dirname, join} from 'node:path';
-import {decodeDataset, setProvinces} from '../js/model.js';
+import {decodeDataset, setProvinces, attachSso} from '../js/model.js';
 import {buildAreaIndex, attachFrames} from '../js/areas.js';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -22,7 +22,9 @@ export function load({frames = []} = {}) {
     const index = buildAreaIndex(indexJSON);
     const raw = readJSON('data/hospitals.json');
     const data = decodeDataset(raw, index);
-    loaded = {raw, data, index, indexJSON, provincesGeo};
+    // Social Security main hospitals (Hospital 0.5.16), attached as the page does once the data is in.
+    const sso = attachSso(data.rows, readJSON('data/sso-network.json'));
+    loaded = {raw, data, index, indexJSON, provincesGeo, sso};
   }
   for (const code of frames) attachFrames(loaded.index, readJSON(`data/frames/${code}.json`));
   return loaded;
