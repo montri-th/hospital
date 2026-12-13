@@ -102,14 +102,25 @@ const SITE_WORD = Object.freeze({regional: 'โรงพยาบาล', privat
  * `data-prov`, its word for screen readers), then the method link. Rail, accreditation and price sources join the
  * source part when the view shows them.
  */
-export function provenance(ctx = {}, boundary = '', {rail = false, quality = false, price = false, services = false, sso = false, site = null} = {}) {
+export function provenance(ctx = {}, boundary = '', {rail = false, quality = false, price = false, services = false, sso = false, site = null, trend = ''} = {}) {
   const meta = ctx.meta || {};
   const sources = ['CityMETER Hospital', 'ทะเบียน HCODE',
     quality ? 'HA · JCI' : '', price ? 'DIT' : '', services ? 'สปสช. · เว็บผู้ให้บริการ' : '', sso ? 'ประกันสังคม' : '',
     rail ? `CityMETER Transit ${thaiDate(meta.context?.rail?.asOf || '')}`.trim() : '',
-    site ? `ไซต์ ${site.source || 'งานวิจัย'} ${thaiDate(site.on || '')}`.trim() : ''].filter(Boolean);
+    site ? `ไซต์ ${site.source || 'งานวิจัย'} ${thaiDate(site.on || '')}`.trim() : '',
+    // People aged 60 and over in the area (TS-28): Administrative Area's files name their source and the day they were read.
+    trend].filter(Boolean);
   return `<p class="hint panel-foot provenance"><span class="prov-part" data-prov="dataset">${pic('dataset')}<span class="sr-only">ชุดข้อมูล </span>CityMETER Hospital</span> <span class="prov-part" data-prov="source"><span class="sr-only">แหล่ง</span>จาก ${esc(sources.join(' · '))}</span><span class="prov-part" data-prov="date">${pic('date')}<span class="sr-only">ตรวจ </span>${esc(thaiDate(meta.checkedOn || ''))}</span><span class="prov-part" data-prov="boundary">${pic('area')}<span class="sr-only">ขอบเขต </span>${esc(boundary)}</span><span class="prov-part prov-method"><a href="${METHOD_URL}" target="_blank" rel="noopener">วิธีนับ</a></span></p>`;
 }
+
+/**
+ * People aged 60 and over in the area (TS-28): the reading js/trend-view.js composed for this place, under a heading that
+ * says it is the area's context. Nothing when the files are not in yet or hold no month for the place.
+ */
+export const trendSection = ctx => (ctx?.trend?.html
+  ? `<section class="panel-section trend-section"><div class="section-heading">${heading('area', 'บริบทพื้นที่: คนอายุ 60 ปีขึ้นไป')}<span class="hint">คน · ทะเบียนราษฎร</span></div>${ctx.trend.html}</section>`
+  : '');
+const trendOf = ctx => (ctx?.trend?.html ? ctx.trend.source : '');
 
 /* ---------- shared fragments ---------- */
 
@@ -321,7 +332,7 @@ export function renderOverview({insight, summary, overview, focusMode = 'auto', 
   const sizes = overview.count ? `<section class="panel-section"><div class="section-heading">${heading('beds', 'ขนาดตามจำนวนเตียง')}<span class="hint">แห่ง</span></div>${sizeBars(overview.sizes)}</section>` : '';
   const affs = overview.count && !affCard ? `<section class="panel-section"><div class="section-heading">${heading('affiliation', 'สังกัด')}<span class="hint"><button type="button" class="link-button" data-action="open-charts" data-value="aff">${esc(unit.one)}</button></span></div>${affBars(overview.affs, unit)}${accreditedLine(overview.accredited, overview.count)}</section>` : '';
   const rail = stationRanking(stations, unit, {title: `สถานีที่มี${unit.subject}รอบ ๆ มากที่สุด`});
-  return `${affCard}${aha}${metrics}${provinceList}${ranking}${rail}${mix}${sizes}${affs}${affCard ? '' : actionBar({kind: 'overview', province: province ? provinceName(province) : ''})}${provenance(ctx, scopeText, {rail: Boolean(rail || insight.rail?.focus?.within), quality: Boolean(overview.accredited && !affCard)})}`;
+  return `${affCard}${aha}${metrics}${provinceList}${ranking}${rail}${mix}${sizes}${affs}${trendSection(ctx)}${affCard ? '' : actionBar({kind: 'overview', province: province ? provinceName(province) : ''})}${provenance(ctx, scopeText, {rail: Boolean(rail || insight.rail?.focus?.within), quality: Boolean(overview.accredited && !affCard), trend: trendOf(ctx)})}`;
 }
 
 /* ---------- Empty selections (EVID-05) ---------- */
@@ -361,14 +372,15 @@ export function renderArea(p, classOf, ctx = {}) {
     </section>
 `;
   const boundary = `${place} ${prov}`;
-  if (!p.count) return `${head}${provenance(ctx, boundary)}`;
+  if (!p.count) return `${head}${trendSection(ctx)}${provenance(ctx, boundary, {trend: trendOf(ctx)})}`;
   return `${head}    <section class="panel-section"><div class="section-heading">${heading('segment', 'ประเภท')}<span class="hint">${esc(unit.one)}</span></div>${groupBars(p.byGroup, unit)}</section>
     <section class="panel-section"><div class="section-heading">${heading('beds', 'ขนาดตามจำนวนเตียง')}<span class="hint">แห่ง</span></div>${sizeBars(p.sizes)}</section>
     <section class="panel-section"><div class="section-heading">${heading('affiliation', 'สังกัด')}<span class="hint">${esc(unit.one)}</span></div>${affBars(p.affs, unit)}${accreditedLine(p.accredited, p.count)}</section>
     ${stationRanking(p.stations, unit, {title: 'สถานีใกล้สถานพยาบาล'})}
     <section class="panel-section"><div class="section-heading">${heading('hospital', 'สถานพยาบาล')}<span class="hint">เรียงตามเตียง</span></div>${facilityList(p.rows.slice(0, listLimit), {groups: ctx.groups})}
       ${p.count > listLimit ? moreButton(p.count) : ''}</section>
-    ${provenance(ctx, boundary, {rail: Boolean(p.rail?.base), quality: Boolean(p.accredited)})}`;
+    ${trendSection(ctx)}
+    ${provenance(ctx, boundary, {rail: Boolean(p.rail?.base), quality: Boolean(p.accredited), trend: trendOf(ctx)})}`;
 }
 
 /* ---------- Station (CityMETER · Transit) ---------- */
