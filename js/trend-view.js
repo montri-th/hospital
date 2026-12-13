@@ -18,7 +18,7 @@ import {summaryText, chartHtml, badgeHtml, tableHtml, chipsHtml, chipsOf, direct
 
 /**
  * Where Administrative Area publishes the population files, relative to this page as every data fetch is: the demos
- * stand side by side on the CityMETER Pages site, on GitHub Pages and on the portals that carry this demo.
+ * stand side by side on the CityMETER Pages site and on GitHub Pages.
  */
 export const CONTEXT_BASE = '../administrativearea/data/trend/population/';
 /** The files this view reads: the 60+ line, and the two other age groups for the share. */
