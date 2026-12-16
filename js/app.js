@@ -73,7 +73,7 @@ import {installFacilityLabels} from './labels.js';
 import {installTerrain, TERRAIN} from './shell/terrain.js';
 import {createCodec, createNavigator, parseTime} from './shell/url.js';
 import {LANG} from './shell/i18n.js';
-import {COVERAGE_FILE, MEASURES, SERVICES, contextFile, facilityAt, patientBlocks, patientSource, trendAt, trendBlocks, trendSource, validCoverage, validTrend} from './trend-view.js';
+import {COVERAGE_FILE, MEASURES, SERVICES, contextDocs, contextFile, facilityAt, patientBlocks, patientSource, trendAt, trendBlocks, trendSource, validCoverage, validTrend} from './trend-view.js';
 import {pageTitle} from './shell/title.js';
 
 const $ = id => document.getElementById(id);
@@ -360,16 +360,15 @@ function trendName(at, lang = LANG) {
 /**
  * The reading for the overview (the country, or the province of the filter) or a district, with the source for the
  * provenance line: the area's people aged 60 and over whatever the filters, because the files count people, never
- * facilities. Starts the loads it still needs; the line shows once its file is in, the share once all three are.
+ * facilities. Starts the load of the place's population pack when it is not in yet (one file, the three measures,
+ * OD-T33 ข); the line and the share show once it is.
  */
 function trendCtx(area) {
   const at = trendAt({province: area ? '' : values().province, area});
-  const docs = {};
-  for (const key of Object.keys(MEASURES)) {
-    const file = contextFile(at, key);
-    const doc = state.trend.docs.get(file);
-    if (doc) docs[key] = doc; else loadTrend(file, key);
-  }
+  const file = contextFile(at);   // one pack holds the three measures of the place (OD-T33 ข)
+  const pack = state.trend.docs.get(file);
+  if (!pack) { loadTrend(file); return null; }
+  const docs = contextDocs(pack);
   if (!docs.older) return null;
   const html = trendBlocks(docs, at, {chip: state.trendChip, t: state.t, nameOf: trendName, lang: LANG});
   return html ? {html, source: trendSource(docs.older, LANG)} : null;
@@ -410,14 +409,15 @@ function loadPatients(file, id) {
     .finally(() => t.loading.delete(file));
 }
 /** Fetch one file once; a failure is said once (`trend`) and the views go on without the section or the share. */
-function loadTrend(file, key) {
+function loadTrend(file) {
   const t = state.trend;
   if (t.docs.has(file) || t.loading.has(file) || t.failed.has(file)) return;
   t.loading.add(file);
   fetchJSON(file, {timeout: 90000})
-    .then(doc => {
-      if (!validTrend(doc, MEASURES[key].id)) throw new Error(`Invalid trend file ${file}`);
-      t.docs.set(file, doc);
+    .then(pack => {
+      const docs = contextDocs(pack);
+      for (const [key, m] of Object.entries(MEASURES)) if (!validTrend(docs[key], m.id)) throw new Error(`Invalid trend file ${file}`);
+      t.docs.set(file, pack);
       if (state.data) renderPanel();
     })
     // A 404 is a site that does not carry the shared file (a site that publishes only some of the demos): the section is
