@@ -4,28 +4,29 @@
  * js/shell/trend.js) the way every demo reads a series. Context for the area, never a figure about a hospital: the files
  * count people in the civil register, not patients, visits or beds. No file is read from production.
  *
- * Three files per province, each holding the country, the province and its districts (`TH.*` holds the country alone):
- *   <CODE>.age-60-plus.json   the line, with the module's pieces (question, sentence, chart, badge, table, chips)
- *   <CODE>.age-15-59.json     with the next file, the denominator of the share: the three age groups add up to the
- *   <CODE>.age-0-14.json      people with an age in the register (Administrative Area DATA_METHOD §16)
+ * One pack per province (`<CODE>.json`, citymeter-trend-pack/1 since citymeter-shell 0.7.4 — three files before), each
+ * measure holding the country, the province and its districts (`TH.json` holds the country alone):
+ *   population-age-60-plus   the line, with the module's pieces (question, sentence, chart, badge, table, chips)
+ *   population-age-15-59     with the next measure, the denominator of the share: the three age groups add up to the
+ *   population-age-0-14      people with an age in the register (Administrative Area DATA_METHOD §16)
  * One sentence follows the line: the share of people aged 60 and over in the latest month where all three are measured
  * and in the same month a year earlier, the change in percentage points. A month any group lacks has no share.
  * Shown on the country and province overview and on a district, each against the area above it, under a heading that
  * names it the area's context (no caveat on screen: what the files count is in DATA_METHOD.md behind “วิธีนับ”); the
  * view's one provenance line names the files' source (`trendSource`).
  */
-import {summaryText, chartHtml, badgeHtml, tableHtml, chipsHtml, chipsOf, direction, periodLabel, dateLabel, isMeasured, TREND_SCHEMA} from './shell/trend.js';
+import {summaryText, chartHtml, badgeHtml, tableHtml, chipsHtml, chipsOf, direction, periodLabel, dateLabel, isMeasured, trendFromPack, TREND_SCHEMA} from './shell/trend.js';
 
 /**
  * Where Administrative Area publishes the population files, relative to this page as every data fetch is: the demos
  * stand side by side on the CityMETER Pages site and on GitHub Pages.
  */
-export const CONTEXT_BASE = '../administrativearea/data/trend/population/';
+export const CONTEXT_BASE = '../administrativearea/data/trend/population-pack/';
 /** The files this view reads: the 60+ line, and the two other age groups for the share. */
 export const MEASURES = Object.freeze({
-  older: {suffix: '.age-60-plus', id: 'population-age-60-plus'},
-  working: {suffix: '.age-15-59', id: 'population-age-15-59'},
-  young: {suffix: '.age-0-14', id: 'population-age-0-14'},
+  older: {id: 'population-age-60-plus'},
+  working: {id: 'population-age-15-59'},
+  young: {id: 'population-age-0-14'},
 });
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -38,8 +39,10 @@ export function trendAt({province = '', area = null} = {}) {
 
 /** The province file a place reads from (the country reads TH). */
 export const provinceOf = at => (!at || at === 'TH' ? 'TH' : String(at).split('/')[0]);
-/** The URL of one measure's file for a place. */
-export const contextFile = (at, key) => `${CONTEXT_BASE}${provinceOf(at)}${MEASURES[key].suffix}.json`;
+/** The URL of the population pack of a place: one file for the three measures (since citymeter-shell 0.7.4, OD-T33 ข). */
+export const contextFile = at => `${CONTEXT_BASE}${provinceOf(at)}.json`;
+/** The three measures of a place out of its pack (citymeter-trend-pack/1), by key; a measure the pack lacks is null. */
+export const contextDocs = pack => Object.fromEntries(Object.entries(MEASURES).map(([key, m]) => [key, trendFromPack(pack, m.id)]));
 
 /** A file is usable when it is the contract and names the measure this view expects. */
 export const validTrend = (doc, id) => doc?.schema === TREND_SCHEMA && doc.measure?.id === id && doc.areas && typeof doc.areas === 'object';

@@ -15,8 +15,8 @@ import {renderOverview, renderArea, trendSection} from '../js/panel.js';
 import {buildOverview, buildAreaProfile, stationsOf} from '../js/profile-model.js';
 import {summarizeAreaInsight, filterAreaRows} from '../js/area-insight.js';
 import {summarize, unitWords} from '../js/model.js';
-import {CONTEXT_BASE, MEASURES, contextFile, provinceOf, trendAt, trendBlocks, trendSource, validTrend, shareAt, shareReading, shareText, defaultChip} from '../js/trend-view.js';
-import {TREND_SCHEMA} from '../js/shell/trend.js';
+import {CONTEXT_BASE, MEASURES, contextDocs, contextFile, provinceOf, trendAt, trendBlocks, trendSource, validTrend, shareAt, shareReading, shareText, defaultChip} from '../js/trend-view.js';
+import {TREND_SCHEMA, TREND_PACK_SCHEMA} from '../js/shell/trend.js';
 
 const text = html => html.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ');
 const {docs} = readJSON('tests/fixtures/population-context-BKK.json');
@@ -24,11 +24,14 @@ const NAMES = {TH: ['ประเทศไทย', 'Thailand'], BKK: ['กรุ
 const nameOf = (at, lang = 'th') => NAMES[at]?.[lang === 'en' ? 1 : 0] || at;
 const point = (key, at, period) => docs[key].areas[at].find(p => p[0] === period);
 
-test('each measure has its file, by the province of the place', () => {
-  assert.equal(CONTEXT_BASE, '../administrativearea/data/trend/population/');
-  assert.equal(contextFile('TH', 'older'), '../administrativearea/data/trend/population/TH.age-60-plus.json');
-  assert.equal(contextFile('BKK', 'working'), '../administrativearea/data/trend/population/BKK.age-15-59.json');
-  assert.equal(contextFile('BKK/D/1037', 'young'), '../administrativearea/data/trend/population/BKK.age-0-14.json');
+test('the three measures come out of one pack, by the province of the place (OD-T33 ข)', () => {
+  assert.equal(CONTEXT_BASE, '../administrativearea/data/trend/population-pack/');
+  assert.equal(contextFile('TH'), '../administrativearea/data/trend/population-pack/TH.json');
+  assert.equal(contextFile('BKK'), '../administrativearea/data/trend/population-pack/BKK.json');
+  assert.equal(contextFile('BKK/D/1037'), '../administrativearea/data/trend/population-pack/BKK.json');
+  const pack = {schema: TREND_PACK_SCHEMA, area: 'BKK', measures: Object.values(MEASURES).map(m => m.id), docs: Object.fromEntries(Object.entries(MEASURES).map(([k, m]) => [m.id, docs[k]]))};
+  assert.deepEqual(contextDocs(pack), docs);
+  assert.equal(contextDocs({...pack, docs: {}}).older, null, 'a measure the pack lacks is null');
   assert.equal(provinceOf(''), 'TH');
   assert.equal(trendAt({}), 'TH');
   assert.equal(trendAt({province: 'KKN'}), 'KKN');
