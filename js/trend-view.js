@@ -121,3 +121,85 @@ export function trendSource(doc, lang = 'th') {
     ? `people by age: civil register (CityMETER production) via CityMETER Administrative Area, read ${read}`
     : `คนตามอายุ: ทะเบียนราษฎร (CityMETER production) ผ่าน CityMETER Administrative Area อ่าน ${read}`;
 }
+
+/**
+ * (0.7.0) Patients by fiscal year from CityMETER production (scripts/build-trend.py, at the owner's request): outpatient
+ * visits and inpatient cases 2565–2568. An area's line sums only the facilities with a figure in every year, because the
+ * set of facilities that report changed sharply in 2567, and one sentence says how many those are; a facility's own bars
+ * keep every year it has, a year without a figure shown as no figure, never zero.
+ */
+export const SERVICES = Object.freeze({
+  opd: {id: 'hospital-opd-visits', file: 'data/trend/opd-visits.json', facilities: 'data/trend/opd-visits-facilities.json'},
+  ipd: {id: 'hospital-ipd-cases', file: 'data/trend/ipd-cases.json', facilities: 'data/trend/ipd-cases-facilities.json'},
+});
+/** Per area and measure: [facilities with a figure in every year, with a figure in any year] (one small file for areas). */
+export const COVERAGE_FILE = 'data/trend/services-coverage.json';
+export const validCoverage = doc => doc?.schema === 'citymeter-hospital-services-coverage/1' && Boolean(doc.opd && doc.ipd);
+
+/** A facility's trend address (its main code under its district, else its province); null for a facility production lacks. */
+export function facilityAt(row) {
+  const id = String(row?.id || '');
+  if (!id.startsWith('CMH-') || !row.province) return null;
+  return row.area ? `${row.province}/D/${row.area}/H/${id.slice(4)}` : `${row.province}/H/${id.slice(4)}`;
+}
+
+/** An area's counts from the coverage file: {every, any}; zeros when the file or the area is not there. */
+export const coverageAt = (cov, key, at) => {
+  const c = cov?.[key]?.[at];
+  return {every: c?.[0] || 0, any: c?.[1] || 0};
+};
+
+/** Facilities under a place in a facility file: with a figure in every year (what the area's line counts) and in any year. */
+export function coverageOf(facDoc, at) {
+  const prefix = at === 'TH' ? '' : `${at}/`;
+  let any = 0, every = 0;
+  for (const [k, pts] of Object.entries(facDoc?.areas || {})) {
+    if (prefix && !k.startsWith(prefix)) continue;
+    const measured = pts.filter(p => isMeasured(p[2])).length;
+    if (measured) any++;
+    if (measured && measured === pts.length) every++;
+  }
+  return {any, every};
+}
+
+const count = (n, lang) => Number(n).toLocaleString(lang === 'en' ? 'en-US' : 'th-TH');
+
+/** The sentence under an area's line: how many facilities it counts, of how many with any figure here. */
+export function coverageText({any, every}, lang = 'th') {
+  if (!any) return '';
+  return lang === 'en'
+    ? `Counts the ${count(every, lang)} facilities with a figure in every fiscal year 2022–2025, of ${count(any, lang)} with a figure in at least one year here.`
+    : `นับ ${count(every, lang)} แห่งที่มีตัวเลขครบทุกปีงบประมาณ 2565–2568 จาก ${count(any, lang)} แห่งที่มีตัวเลขอย่างน้อยหนึ่งปีในพื้นที่นี้`;
+}
+
+/** Outpatient then inpatient for one place, each with the module's pieces; empty when no file holds a figure for it. */
+export function patientBlocks(docs, at, {chip = '', t = '', nameOf = a => a, lang = 'th', facility = false} = {}) {
+  const e = lang === 'en';
+  let html = '';
+  for (const key of ['opd', 'ipd']) {
+    const doc = facility ? docs?.[`${key}Fac`] : docs?.[key];
+    if (!validTrend(doc, SERVICES[key].id) || !(doc.areas[at] || []).some(p => isMeasured(p[2]))) continue;
+    const c = chipFor(doc, at, chip);
+    const question = e ? doc.display?.questionEn : doc.display?.question;
+    const cover = facility ? '' : coverageText(coverageAt(docs?.cov, key, at), lang);
+    html += `<div class="trend" data-schema="${TREND_SCHEMA}" data-measure="${esc(doc.measure.id)}" data-scale="${esc(doc.display?.scale || 'landometer-series-10-v8')}">`
+      + (question ? `<p class="trend-question">${esc(question)}</p>` : '')
+      + `<p class="trend-summary">${esc(summaryText(doc, at, {chip: c, lang, nameOf}))}</p>`
+      + chartHtml(doc, at, {chip: c, lang, nameOf, t})
+      + badgeHtml(direction(doc, at, {chip: c}), {lang})
+      + (cover ? `<p class="trend-share">${esc(cover)}</p>` : '')
+      + `<details class="trend-table-fold"><summary>${e ? 'Show as a table' : 'ดูเป็นตาราง'}</summary>${tableHtml(doc, at, {chip: c, lang, nameOf})}</details>`
+      + chipsHtml(doc, at, {chip: c, lang})
+      + '</div>';
+  }
+  return html;
+}
+
+/** The patient files' source as one part of the view's provenance line (the day production was read). */
+export function patientSource(doc, lang = 'th') {
+  const read = dateLabel(doc.source.retrievedAt, lang);
+  return lang === 'en'
+    ? `patients by fiscal year: CityMETER production (from the Ministry of Public Health GIS Health system), read ${read}`
+    : `ผู้ป่วยรายปีงบประมาณ: CityMETER production (จากระบบ GIS Health กระทรวงสาธารณสุข) อ่าน ${read}`;
+}
+

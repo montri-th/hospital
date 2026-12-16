@@ -43,6 +43,7 @@ npm test    # unit tests บนข้อมูลจริง (node --test)
 - `data/hospitals.json` — 41,828 รายการจากชีตวิจัย (12,516 จาก CityMETER production พร้อมหมุด + 29,312 จากทะเบียน HCODE) ไม่เผยแพร่ชีตหรือแท็บที่อ่าน — `scripts/build-data.py`
 - `data/area-index.json`, `data/frames/{CODE}.json`, `data/provinces.geojson` — เขต/อำเภอและจังหวัดของ CityMETER production — `scripts/build-boundaries.py`
 - `data/boundary-receipts.json` — ใบรับของทุก response จาก production base info
+- `data/trend/opd-visits.json` `ipd-cases.json` และ `*-facilities.json` (0.7.0) — ผู้ป่วยนอกและผู้ป่วยในรายปีงบประมาณ 2565–2568 จาก CityMETER production: พื้นที่นับเฉพาะสถานพยาบาลที่มีตัวเลขครบทุกปี · `data/trend/services-receipts.json` ใบรับ · สร้างด้วย `scripts/build-trend.py`
 - `siteGroups` ใน `data/hospitals.json` — จุดภายในอาคารของไซต์โรงพยาบาลจากแท็บ `49_SITE_BOUNDARY_CHECK` (ตรวจ 13 พ.ย. 2569) ไม่เผยแพร่กรอบพื้นที่ บันทึก หรือผู้ตรวจ — `scripts/apply-sites.py` · `scripts/site-candidates.mjs`
 - `data/building-units/` — แหล่งอาคารราย อปท./เขต ตามเกณฑ์ 15% (ชุดของ CityMETER · Hotel 0.3.6)
 - `data/sso-network.json` — สถานพยาบาลหลักประกันสังคม ปี 2569 (273 แห่ง) จากแท็บ `23_SSO_NETWORK_2569` ของชีตวิจัย (ตรวจทุกแถว 13 ธ.ค. 2569) ไม่เผยแพร่แท็บ หลักฐานการจับคู่ หรือบันทึก — `scripts/build-sso.py`
