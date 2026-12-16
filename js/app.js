@@ -73,7 +73,7 @@ import {installFacilityLabels} from './labels.js';
 import {installTerrain, TERRAIN} from './shell/terrain.js';
 import {createCodec, createNavigator, parseTime} from './shell/url.js';
 import {LANG} from './shell/i18n.js';
-import {MEASURES, contextFile, trendAt, trendBlocks, trendSource, validTrend} from './trend-view.js';
+import {COVERAGE_FILE, MEASURES, SERVICES, contextFile, facilityAt, patientBlocks, patientSource, trendAt, trendBlocks, trendSource, validCoverage, validTrend} from './trend-view.js';
 import {pageTitle} from './shell/title.js';
 
 const $ = id => document.getElementById(id);
@@ -374,6 +374,41 @@ function trendCtx(area) {
   const html = trendBlocks(docs, at, {chip: state.trendChip, t: state.t, nameOf: trendName, lang: LANG});
   return html ? {html, source: trendSource(docs.older, LANG)} : null;
 }
+/**
+ * (0.7.0) Patients by fiscal year for an area (the facilities with a figure in every year, and how many) or for one
+ * facility (its own years). Starts the loads it still needs; the section shows once a file is in.
+ */
+function patientCtx(at, {facility = false} = {}) {
+  if (!at) return null;
+  const docs = {};
+  for (const [key, s] of Object.entries(SERVICES)) {
+    const [name, file] = facility ? [`${key}Fac`, s.facilities] : [key, s.file];   // a facility reads its own file only
+    const doc = state.trend.docs.get(file);
+    if (doc) docs[name] = doc; else loadPatients(file, s.id);
+  }
+  if (!facility) {
+    const cov = state.trend.docs.get(COVERAGE_FILE);
+    if (cov) docs.cov = cov; else loadPatients(COVERAGE_FILE, '');
+  }
+  const nameOf = (a, lang = LANG) => (a.includes('/H/') ? rowById(`CMH-${a.split('/H/')[1]}`)?.name || a : trendName(a, lang));
+  const html = patientBlocks(docs, at, {chip: state.trendChip, t: state.t, nameOf, lang: LANG, facility});
+  const first = docs.opd || docs.opdFac || docs.ipd || docs.ipdFac;
+  return html ? {html, facility, source: patientSource(first, LANG)} : null;
+}
+/** One patient file once, like loadTrend: a failure is said once (`trend`), a 404 leaves the section out quietly. */
+function loadPatients(file, id) {
+  const t = state.trend;
+  if (t.docs.has(file) || t.loading.has(file) || t.failed.has(file)) return;
+  t.loading.add(file);
+  fetchJSON(file, {timeout: 90000})
+    .then(doc => {
+      if (id ? !validTrend(doc, id) : !validCoverage(doc)) throw new Error(`Invalid trend file ${file}`);
+      t.docs.set(file, doc);
+      if (state.data) renderPanel();
+    })
+    .catch(e => { t.failed.add(file); if (e?.status !== 404) partial('trend'); console.warn('trend', e); })
+    .finally(() => t.loading.delete(file));
+}
 /** Fetch one file once; a failure is said once (`trend`) and the views go on without the section or the share. */
 function loadTrend(file, key) {
   const t = state.trend;
@@ -428,6 +463,8 @@ function renderPanel(summary = summarize(state.rows)) {
   renderCrumbs();
   const groups = state.data.groups, affiliations = state.data.affiliations, ctx = panelCtx(), metric = state.metric;
   if (mode === 'area' || mode === 'overview') ctx.trend = trendCtx(mode === 'area' ? areaById(id) : null);
+  if (mode === 'area' || mode === 'overview') ctx.patients = patientCtx(trendAt({province: mode === 'area' ? '' : values().province, area: mode === 'area' ? areaById(id) : null}));
+  else if (mode === 'facility') ctx.patients = patientCtx(facilityAt(rowById(id)), {facility: true});
   let html = '';
   if (mode === 'area') html = renderArea(buildAreaProfile(state.scopeRows, id, state.index, groups, {metric, affiliations}), countClassOf, ctx);
   else if (mode === 'station') html = renderStation(state.stationProfile, ctx);

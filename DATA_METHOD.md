@@ -263,6 +263,25 @@ are marked, in this demo and in every page that carries it.
 - **Missing is never 0:** a month the source lacks for a province is `no_data`, a month counted short is `suppressed` (the country too that month), and a month any of the three groups does not measure has no share. A place without a measured month shows no section. A file that does not load is said once (`PARTIAL.trend`) and the views go on without the section. A site that publishes only some of the demos, without Administrative Area's files, answers 404: there the section is not offered and nothing is said, as nothing of that site is missing.
 - **Never:** call a figure patients, demand, a catchment, beds per person or the population a hospital serves; add the 60+ of districts into a figure of their own (the file has the province); compare the share with a facility count or rank areas by it.
 
+## 7f. Patients by fiscal year (0.7.0, at the owner's request)
+
+What the section counts: outpatient visits and inpatient cases each facility reported for the Thai fiscal years
+2565–2568 (October to September), as CityMETER production holds them. Production gathered them from the Ministry of
+Public Health's GIS Health pages; whether they may be reused has not been confirmed, and the page says where they come
+from on its provenance line.
+
+- Read: `scripts/build-trend.py --fetch` asks production for each production facility of `data/hospitals.json` once
+  (read-only), and `data/trend/services-receipts.json` keeps how many were asked and answered, the counts below and one
+  SHA-256 over every answer. The production address is not written in this repository.
+- A facility's own bars (`data/trend/opd-visits-facilities.json`, `ipd-cases-facilities.json`): every year it has; a
+  year without a figure is no data, never zero. Its address is `<province>/D/<district>/H/<main code>`.
+- An area's line (`data/trend/opd-visits.json`, `ipd-cases.json`): the sum of the facilities in the area with a figure
+  in all four years, against the area above it; a sentence under the line says how many facilities that is, of how many
+  have a figure in at least one year. The reason: the facilities that report changed sharply in 2567 (production:
+  1,055 with outpatient figures in 2566, 5,600 in 2567), so a total of whoever reported would jump for a reason that is
+  not care. These lines describe the facilities production carries, not the country's whole service.
+- Not shown: doctors, nurses and beds by year (production keeps one year), and figures before 2565.
+
 ## 8. Not published
 
 Addresses, licence codes, phone numbers, operator groups, researcher notes, review and data-gap codes, identity and
