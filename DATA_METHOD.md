@@ -286,8 +286,9 @@ from on its provenance line.
 
 - The country, province and district panels read CityMETER Administrative Area's shared context files by relative URL
   under `../administrativearea/data/trend/`. The population view reads the place itself by month and shares its
-  population pack with the existing 60+ section. The district panel shows labelled province figures for the annual
-  measures and the latest workforce reports. The facility filters do not change these area figures.
+  population pack with the existing 60+ section. Annual measures on a district panel show labelled province figures.
+  The latest workforce totals use the district entry when available and otherwise show labelled province figures.
+  The facility filters do not change these area figures.
 - Doctors and Nurses read `health-doctors.json` and `health-nurses.json` for calendar years 2558–2567 BE (2015–2024),
   with a national series and province series. The Office of the Permanent Secretary, Ministry of Public Health counts
   people at service units that responded to the health-resource survey. The chart states that coverage below the line.
@@ -297,8 +298,9 @@ from on its provenance line.
   `no_data`, not zero, and the line leaves a gap. From 2565 BE (2022), the source also counts technical nurses.
   The nurse chart uses separate definition segments and leaves the two lines unjoined at that year.
 - The optional `health-latest.json` totals the latest report available at each facility. Doctors are shown as full-time
-  and part-time, with possible duplicate doctors across facilities. Nurses are shown as registered and technical nurses.
-  Each view shows how many facilities supplied a figure and the range of report months across the area. Report dates
+  and part-time, with possible duplicate doctors across facilities. Technical nurses have their own coverage count,
+  which counts facilities whose report displays that row. That count must be positive and the nurse count must be
+  available to show the technical-nurse figure. Each view gives the range of report months across the area. Report dates
   differ by facility, so the total cannot be compared as a single year in the annual chart. A missing count reads
   “No data”. If the file or area entry is unavailable, the annual chart remains available on its own.
 - Each view has its own unit, range controls, table and source. If a selected file is unavailable, the panel gives a

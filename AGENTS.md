@@ -85,4 +85,4 @@ Set 2026-11-05 (release 0.1.0) on the owner request “จากที่เร�
 - Never: call the people patients, demand, a catchment or beds per person, or set them against the beds as a ratio; fetch production from the browser; copy the files into `data/`; show a share for a month any group lacks (never 0). The measure of the map, legend, Aha and ranks stays beds or records.
 - Tests: `tests/trend-view.test.js` with `tests/fixtures/population-context-BKK.json`, trimmed from Administrative Area 0.4.0 (commit 2de21e0).
 
-- Since release 0.8.0 (2026-12-17, tag `20261217-r1`, at the owner's request), How the area has changed reads the shared Administrative Area trends on country, province and district panels and adds Doctors and Nurses; each workforce chart shows its survey scope under the chart (DATA_METHOD.md §7g).
+- Since release 0.8.0 (2026-12-17, tag `20261217-r2`, at the owner's request), How the area has changed reads the shared Administrative Area trends on country, province and district panels and adds Doctors and Nurses; each workforce chart shows its survey scope under the chart (DATA_METHOD.md §7g).
