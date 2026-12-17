@@ -74,7 +74,7 @@ import {installTerrain, TERRAIN} from './shell/terrain.js';
 import {createCodec, createNavigator, parseTime} from './shell/url.js';
 import {LANG} from './shell/i18n.js';
 import {COVERAGE_FILE, MEASURES, SERVICES, contextDocs, facilityAt, patientBlocks, patientSource, trendAt, trendBlocks, trendSource, validCoverage, validTrend} from './trend-view.js';
-import {contextDoc, contextFile, contextSection, validContext, viewFor} from './context-trends.js';
+import {contextDoc, contextFile, contextSection, healthLatestFile, validContext, viewFor} from './context-trends.js';
 import {pageTitle} from './shell/title.js';
 
 const $ = id => document.getElementById(id);
@@ -380,6 +380,8 @@ function areaTrends(at) {
   const {docs, view, chip} = state.context;
   const selected = viewFor(at, view, EXTRA_CONTEXT_VIEWS);
   loadContext(selected.id, contextFile(selected.id, at));
+  const latestFile = healthLatestFile(selected.id);
+  if (latestFile) loadContext('health-latest', latestFile);
   return contextSection(docs, at, {
     view, chip, t: selected.id === 'population' ? state.t : '', nameOf: trendName, lang: LANG,
     pending: state.trend.loading, failed: state.trend.failed, extraViews: EXTRA_CONTEXT_VIEWS,

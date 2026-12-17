@@ -9,7 +9,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {AA_TREND, contextFile, readAt, contextDoc, validContext, viewsAt, viewFor, contextSection} from '../js/context-trends.js';
+import {AA_TREND, contextFile, healthLatestFile, readAt, contextDoc, validContext, viewsAt, viewFor, contextSection} from '../js/context-trends.js';
 import {TREND_SCHEMA, TREND_PACK_SCHEMA} from '../js/shell/trend.js';
 
 const text = html => html.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ');
@@ -69,6 +69,16 @@ function healthFixture(id) {
 
 const workforceDocs = new Map(docs);
 for (const id of extraViews) workforceDocs.set(contextFile(id, 'KKN'), healthFixture(id));
+const latestDoc = {
+  schema: 'citymeter-health-latest/1',
+  source: {name: 'แหล่งข้อมูลตัวอย่าง', nameEn: 'Fixture facility reports', retrievedAt: '2026-12-17'},
+  areas: {
+    TH: {facilities: 5, doctorsFullTime: 6, doctorsPartTime: 1, withDoctors: 3, registeredNurses: 15, technicalNurses: 3, withNurses: 5, snapFrom: '2026-11', snapTo: '2026-11'},
+    KKN: {facilities: 3, doctorsFullTime: 1717, doctorsPartTime: null, withDoctors: 1, registeredNurses: 5766, technicalNurses: 0, withNurses: 2, snapFrom: '2019-03', snapTo: '2026-11'},
+  },
+};
+const latestFile = healthLatestFile('health-doctors');
+const withLatest = new Map([...workforceDocs, [latestFile, latestDoc]]);
 
 test('files: the population pack follows the province, the other views are one file each; a district reads its province for them', () => {
   assert.equal(contextFile('population', 'KKN/D/4001'), `${AA_TREND}population-pack/KKN.json`);
@@ -182,4 +192,59 @@ test('unpublished workforce files show loading and failure while the switch and 
     assert.match(failed, new RegExp(`data-context-view="${view}" aria-pressed="true"`));
     assert.match(contextSection(docs, 'KKN', {extraViews}), /data-measure="population"/);
   }
+});
+
+test('one optional file supplies both workforce views; the latest district counts, coverage and dates come from the province', () => {
+  assert.equal(latestFile, `${AA_TREND}health-latest.json`);
+  assert.equal(healthLatestFile('health-nurses'), latestFile);
+  assert.equal(healthLatestFile('population'), '');
+  assert.equal(healthLatestFile('employment'), '');
+  assert.equal(contextFile('health-doctors', 'KKN'), `${AA_TREND}health-doctors.json`);
+  assert.ok(validContext('health-latest', latestDoc));
+  assert.ok(!validContext('health-nurses', latestDoc));
+
+  const at = 'KKN/D/4001';
+  const th = contextSection(withLatest, at, {view: 'health-doctors', extraViews, nameOf});
+  assert.match(th, /ข้อมูลระดับจังหวัด · ขอนแก่น/);
+  assert.match(text(th), /รอบล่าสุดที่หน่วยบริการรายงาน \(รวมจาก 1 แห่งที่มีตัวเลข · รอบ มี\.ค\. 2562 – พ\.ย\. 2569\): แพทย์เต็มเวลา 1,717 คน · ไม่เต็มเวลา ไม่มีข้อมูล \(อาจนับซ้ำข้ามแห่ง\)/);
+  assert.match(th, /วันที่ของรอบต่างกันตามแห่ง ยอดนี้เทียบเป็นปีเดียวกับกราฟรายปีไม่ได้/);
+  assert.match(th, /ที่มารอบล่าสุด: แหล่งข้อมูลตัวอย่าง อ่าน 17 ธ\.ค\. 2569/);
+  const en = contextSection(withLatest, at, {view: 'health-nurses', extraViews, lang: 'en', nameOf: a => namesEn[a] || a});
+  assert.match(en, /Khon Kaen · province figures/);
+  assert.match(text(en), /Latest reports from service units \(from 2 facilities with data · reporting months Mar 2019 – Nov 2026\): Registered nurses 5,766 people · Technical nurses 0 people/);
+  assert.match(en, /Report dates vary by facility/);
+  assert.match(en, /Source for latest reports: Fixture facility reports read 17 Dec 2026/);
+  assert.doesNotMatch(text(en), /[ก-๙]/);
+  for (const html of [th, en]) {
+    assert.ok(html.indexOf('class="hint trend-define"') < html.indexOf('class="hint ctx-health-latest"'));
+    assert.ok(html.indexOf('class="hint ctx-health-latest"') < html.indexOf('class="hint panel-foot ctx-source"'));
+    assert.match(html, /data-chart="line"/);
+  }
+  const country = contextSection(withLatest, 'TH', {view: 'health-doctors', extraViews, lang: 'en'});
+  assert.match(country, /reporting months Nov 2026\): Full-time doctors 6 people · Part-time doctors 1 person/);
+});
+
+test('unavailable latest totals leave the annual view identical and never fall back to national counts', () => {
+  const at = 'KKN/D/4001';
+  const opts = {view: 'health-nurses', extraViews, nameOf};
+  const annual = contextSection(workforceDocs, at, opts);
+  assert.match(annual, /data-chart="line"/);
+  assert.doesNotMatch(annual, /ctx-health-latest/);
+  assert.equal(contextSection(workforceDocs, at, {...opts, failed: new Set([latestFile])}), annual);
+  const missingProvince = {...latestDoc, areas: {TH: latestDoc.areas.TH}};
+  const wrongSchema = {...latestDoc, schema: 'unknown'};
+  for (const unusable of [missingProvince, wrongSchema, {...latestDoc, areas: []}]) {
+    assert.equal(contextSection(new Map([...workforceDocs, [latestFile, unusable]]), at, opts), annual);
+  }
+  assert.equal(contextSection(withLatest, at, {nameOf}), contextSection(workforceDocs, at, {nameOf}));
+});
+
+test('latest reports remain available when the separate annual file fails', () => {
+  const view = 'health-doctors';
+  const at = 'KKN/D/4001';
+  const html = contextSection(new Map([[latestFile, latestDoc]]), at, {view, extraViews, nameOf, failed: new Set([contextFile(view, at)])});
+  assert.match(html, /โหลดมุมมองนี้ไม่สำเร็จ/);
+  assert.match(html, /ข้อมูลระดับจังหวัด · ขอนแก่น/);
+  assert.match(html, /รอบล่าสุดที่หน่วยบริการรายงาน/);
+  assert.match(html, /ที่มารอบล่าสุด: แหล่งข้อมูลตัวอย่าง/);
 });
