@@ -341,7 +341,7 @@ export function renderOverview({insight, summary, overview, focusMode = 'auto', 
   const sizes = overview.count ? `<section class="panel-section"><div class="section-heading">${heading('beds', 'ขนาดตามจำนวนเตียง')}<span class="hint">แห่ง</span></div>${sizeBars(overview.sizes)}</section>` : '';
   const affs = overview.count && !affCard ? `<section class="panel-section"><div class="section-heading">${heading('affiliation', 'สังกัด')}<span class="hint"><button type="button" class="link-button" data-action="open-charts" data-value="aff">${esc(unit.one)}</button></span></div>${affBars(overview.affs, unit)}${accreditedLine(overview.accredited, overview.count)}</section>` : '';
   const rail = stationRanking(stations, unit, {title: `สถานีที่มี${unit.subject}รอบ ๆ มากที่สุด`});
-  return `${affCard}${aha}${metrics}${provinceList}${ranking}${rail}${mix}${sizes}${affs}${trendSection(ctx)}${patientSection(ctx)}${affCard ? '' : actionBar({kind: 'overview', province: province ? provinceName(province) : ''})}${provenance(ctx, scopeText, {rail: Boolean(rail || insight.rail?.focus?.within), quality: Boolean(overview.accredited && !affCard), trend: trendSources(ctx)})}`;
+  return `${affCard}${aha}${metrics}${provinceList}${ranking}${rail}${mix}${sizes}${affs}${trendSection(ctx)}${patientSection(ctx)}${ctx.areaTrends || ''}${affCard ? '' : actionBar({kind: 'overview', province: province ? provinceName(province) : ''})}${provenance(ctx, scopeText, {rail: Boolean(rail || insight.rail?.focus?.within), quality: Boolean(overview.accredited && !affCard), trend: trendSources(ctx)})}`;
 }
 
 /* ---------- Empty selections (EVID-05) ---------- */
@@ -381,14 +381,14 @@ export function renderArea(p, classOf, ctx = {}) {
     </section>
 `;
   const boundary = `${place} ${prov}`;
-  if (!p.count) return `${head}${trendSection(ctx)}${patientSection(ctx)}${provenance(ctx, boundary, {trend: trendSources(ctx)})}`;
+  if (!p.count) return `${head}${trendSection(ctx)}${patientSection(ctx)}${ctx.areaTrends || ''}${provenance(ctx, boundary, {trend: trendSources(ctx)})}`;
   return `${head}    <section class="panel-section"><div class="section-heading">${heading('segment', 'ประเภท')}<span class="hint">${esc(unit.one)}</span></div>${groupBars(p.byGroup, unit)}</section>
     <section class="panel-section"><div class="section-heading">${heading('beds', 'ขนาดตามจำนวนเตียง')}<span class="hint">แห่ง</span></div>${sizeBars(p.sizes)}</section>
     <section class="panel-section"><div class="section-heading">${heading('affiliation', 'สังกัด')}<span class="hint">${esc(unit.one)}</span></div>${affBars(p.affs, unit)}${accreditedLine(p.accredited, p.count)}</section>
     ${stationRanking(p.stations, unit, {title: 'สถานีใกล้สถานพยาบาล'})}
     <section class="panel-section"><div class="section-heading">${heading('hospital', 'สถานพยาบาล')}<span class="hint">เรียงตามเตียง</span></div>${facilityList(p.rows.slice(0, listLimit), {groups: ctx.groups})}
       ${p.count > listLimit ? moreButton(p.count) : ''}</section>
-    ${trendSection(ctx)}${patientSection(ctx)}
+    ${trendSection(ctx)}${patientSection(ctx)}${ctx.areaTrends || ''}
     ${provenance(ctx, boundary, {rail: Boolean(p.rail?.base), quality: Boolean(p.accredited), trend: trendSources(ctx)})}`;
 }
 

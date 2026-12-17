@@ -57,7 +57,7 @@ import {installAreaLayers, installAreaLabels, buildAreaModel, setFillSwitchZoom,
 import {installProvinceLayers, buildProvinceModel, PROVINCE_FILL_MAX_ZOOM, PROVINCE_LABEL_MAX_ZOOM} from './provinces.js';
 import {createFrameStore, provinceLocator} from './frames.js';
 import {buildOverview, buildAreaProfile, buildFacilityDetail, buildBuildingProfile, buildAffProfile, buildStationProfile, stationsOf, listOrder, STATION_RADIUS_M} from './profile-model.js';
-import {renderOverview, renderArea, renderBuilding, renderFacility, renderStation, renderAffCard, renderFilterChips, subLine, esc, num, pct, words, meters, bedsText} from './panel.js';
+import {renderOverview, renderArea, renderBuilding, renderFacility, renderStation, renderAffCard, renderFilterChips, heading, subLine, esc, num, pct, words, meters, bedsText} from './panel.js';
 import {installStationLayer} from './stations.js';
 import {joinBuildings, nearestBuilding, buildingsAtPoints} from './shell/building-join.js';
 import {buildMapStyle, basemapPalette, TILEJSON_URL, MASSING_BEFORE, VENUE_XRAY_BEFORE} from './shell/map-style.js';
@@ -73,10 +73,12 @@ import {installFacilityLabels} from './labels.js';
 import {installTerrain, TERRAIN} from './shell/terrain.js';
 import {createCodec, createNavigator, parseTime} from './shell/url.js';
 import {LANG} from './shell/i18n.js';
-import {COVERAGE_FILE, MEASURES, SERVICES, contextDocs, contextFile, facilityAt, patientBlocks, patientSource, trendAt, trendBlocks, trendSource, validCoverage, validTrend} from './trend-view.js';
+import {COVERAGE_FILE, MEASURES, SERVICES, contextDocs, facilityAt, patientBlocks, patientSource, trendAt, trendBlocks, trendSource, validCoverage, validTrend} from './trend-view.js';
+import {contextDoc, contextFile, contextSection, validContext, viewFor} from './context-trends.js';
 import {pageTitle} from './shell/title.js';
 
 const $ = id => document.getElementById(id);
+const EXTRA_CONTEXT_VIEWS = ['health-doctors', 'health-nurses'];
 const FIELDS = ['search', 'group', 'size', 'province', 'aff', 'sso'];
 /** Filters that remove rows from a district (the province does not narrow its own districts). */
 const NARROWING = ['search', 'group', 'size', 'aff', 'sso'];
@@ -105,6 +107,7 @@ const state = {
   // People aged 60 and over in the area (TS-28): Administrative Area's population files, loaded per province the first
   // time a view shows them; the range chip the reader chose; `t`, the period the address names (Christian era).
   trend: {docs: new Map(), loading: new Set(), failed: new Set()}, trendChip: '', t: '',
+  context: {docs: new Map(), view: '', chip: ''},
 };
 
 /* ---------- address (citymeter-shell, js/shell/url.js) ---------- */
@@ -363,15 +366,25 @@ function trendName(at, lang = LANG) {
  * facilities. Starts the load of the place's population pack when it is not in yet (one file, the three measures,
  * OD-T33 ข); the line and the share show once it is.
  */
-function trendCtx(area) {
-  const at = trendAt({province: area ? '' : values().province, area});
-  const file = contextFile(at);   // one pack holds the three measures of the place (OD-T33 ข)
+function trendCtx(at) {
+  const file = contextFile('population', at);
   const pack = state.trend.docs.get(file);
-  if (!pack) { loadTrend(file); return null; }
+  if (!pack) { loadContext('population', file); return null; }
   const docs = contextDocs(pack);
   if (!docs.older) return null;
   const html = trendBlocks(docs, at, {chip: state.trendChip, t: state.t, nameOf: trendName, lang: LANG});
   return html ? {html, source: trendSource(docs.older, LANG)} : null;
+}
+
+function areaTrends(at) {
+  const {docs, view, chip} = state.context;
+  const selected = viewFor(at, view, EXTRA_CONTEXT_VIEWS);
+  loadContext(selected.id, contextFile(selected.id, at));
+  return contextSection(docs, at, {
+    view, chip, t: selected.id === 'population' ? state.t : '', nameOf: trendName, lang: LANG,
+    pending: state.trend.loading, failed: state.trend.failed, extraViews: EXTRA_CONTEXT_VIEWS,
+    heading: title => `<div class="section-heading">${heading('area', title)}</div>`,
+  });
 }
 /**
  * (0.7.0) Patients by fiscal year for an area (the facilities with a figure in every year, and how many) or for one
@@ -394,7 +407,7 @@ function patientCtx(at, {facility = false} = {}) {
   const first = docs.opd || docs.opdFac || docs.ipd || docs.ipdFac;
   return html ? {html, facility, source: patientSource(first, LANG)} : null;
 }
-/** One patient file once, like loadTrend: a failure is said once (`trend`), a 404 leaves the section out quietly. */
+/** One patient file once: a failure is said once (`trend`), a 404 leaves the section out quietly. */
 function loadPatients(file, id) {
   const t = state.trend;
   if (t.docs.has(file) || t.loading.has(file) || t.failed.has(file)) return;
@@ -408,28 +421,38 @@ function loadPatients(file, id) {
     .catch(e => { t.failed.add(file); if (e?.status !== 404) partial('trend'); console.warn('trend', e); })
     .finally(() => t.loading.delete(file));
 }
-/** Fetch one file once; a failure is said once (`trend`) and the views go on without the section or the share. */
-function loadTrend(file) {
+/** Both population views share one pack request. Each annual view loads on selection. */
+function loadContext(view, file) {
   const t = state.trend;
-  if (t.docs.has(file) || t.loading.has(file) || t.failed.has(file)) return;
+  const c = state.context;
+  if (t.docs.has(file) || c.docs.has(file) || t.loading.has(file) || t.failed.has(file)) return;
   t.loading.add(file);
   fetchJSON(file, {timeout: 90000})
-    .then(pack => {
-      const docs = contextDocs(pack);
-      for (const [key, m] of Object.entries(MEASURES)) if (!validTrend(docs[key], m.id)) throw new Error(`Invalid trend file ${file}`);
-      t.docs.set(file, pack);
-      if (state.data) renderPanel();
+    .then(json => {
+      const doc = contextDoc(view, json);
+      if (validContext(view, doc)) c.docs.set(file, doc);
+      else if (view !== 'population') throw new Error(`Invalid trend file ${file}`);
+      if (view === 'population') {
+        const ages = contextDocs(json);
+        for (const [key, measure] of Object.entries(MEASURES)) {
+          if (!validTrend(ages[key], measure.id)) throw new Error(`Invalid trend file ${file}`);
+        }
+        t.docs.set(file, json);
+      }
     })
-    // A 404 is a site that does not carry the shared file (a site that publishes only some of the demos): the section is
-    // not offered there, nothing is missing. Any other failure is said once.
-    .catch(e => { t.failed.add(file); if (e?.status !== 404) partial('trend'); console.warn('trend', e); })
-    .finally(() => t.loading.delete(file));
+    .catch(error => {
+      t.failed.add(file);
+      if (error.status === 404) return;
+      if (view === 'population') partial('trend');
+      console.warn('Area trend unavailable', error);
+    })
+    .finally(() => { t.loading.delete(file); if (state.data) renderPanel(); });
 }
 /** A range chip: redraw the reading with that range and keep the keyboard on the chip pressed. */
 function setTrendChip(chip) {
   state.trendChip = chip;
   renderPanel();
-  document.querySelector(`#panel-view [data-trend-chip="${CSS.escape(chip)}"]`)?.focus({preventScroll: true});
+  document.querySelector(`#panel-view .trend-section:not(.ctx-section) [data-trend-chip="${CSS.escape(chip)}"]`)?.focus({preventScroll: true});
 }
 
 /** Rows for the province frames: current filters WITHOUT the province filter, so every frame keeps its own count. */
@@ -459,12 +482,16 @@ function explicitInsight() {
 
 function renderPanel(summary = summarize(state.rows)) {
   const view = $('panel-view');
+  const focusedContext = document.activeElement?.closest('#ctx-trend [data-context-view], #ctx-trend [data-trend-chip]');
   const {mode, id} = state.panel;
   renderCrumbs();
   const groups = state.data.groups, affiliations = state.data.affiliations, ctx = panelCtx(), metric = state.metric;
-  if (mode === 'area' || mode === 'overview') ctx.trend = trendCtx(mode === 'area' ? areaById(id) : null);
-  if (mode === 'area' || mode === 'overview') ctx.patients = patientCtx(trendAt({province: mode === 'area' ? '' : values().province, area: mode === 'area' ? areaById(id) : null}));
-  else if (mode === 'facility') ctx.patients = patientCtx(facilityAt(rowById(id)), {facility: true});
+  if (mode === 'area' || mode === 'overview') {
+    const at = trendAt({province: mode === 'overview' ? values().province : '', area: mode === 'area' ? areaById(id) : null});
+    ctx.trend = trendCtx(at);
+    ctx.patients = patientCtx(at);
+    ctx.areaTrends = areaTrends(at);
+  } else if (mode === 'facility') ctx.patients = patientCtx(facilityAt(rowById(id)), {facility: true});
   let html = '';
   if (mode === 'area') html = renderArea(buildAreaProfile(state.scopeRows, id, state.index, groups, {metric, affiliations}), countClassOf, ctx);
   else if (mode === 'station') html = renderStation(state.stationProfile, ctx);
@@ -483,6 +510,11 @@ function renderPanel(summary = summarize(state.rows)) {
     $('map-aha').hidden = true;
   }
   view.innerHTML = html;
+  if (focusedContext) {
+    const {contextView, trendChip} = focusedContext.dataset;
+    const selector = contextView ? `[data-context-view="${CSS.escape(contextView)}"]` : `[data-trend-chip="${CSS.escape(trendChip)}"]`;
+    view.querySelector(`#ctx-trend ${selector}`)?.focus({preventScroll: true});
+  }
   view.dataset.mode = mode;
   $('panel').dataset.mode = mode;
   const key = `${mode}:${id}:${$('province').value}:${$('aff').value}`;
@@ -1079,6 +1111,19 @@ function syncMetricSwitch() {
 }
 
 function onPanelAction(event) {
+  const contextControl = event.target.closest('#ctx-trend [data-context-view], #ctx-trend [data-trend-chip]');
+  if (contextControl) {
+    const {contextView, trendChip} = contextControl.dataset;
+    if (contextView) {
+      state.context.view = contextView;
+      state.context.chip = '';
+    } else {
+      state.context.chip = trendChip;
+    }
+    contextControl.focus({preventScroll: true});
+    renderPanel();
+    return;
+  }
   const chip = event.target.closest('[data-trend-chip]');
   if (chip) { setTrendChip(chip.dataset.trendChip); return; }
   const target = event.target.closest('[data-action]');

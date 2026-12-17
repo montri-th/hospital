@@ -280,7 +280,24 @@ from on its provenance line.
   have a figure in at least one year. The reason: the facilities that report changed sharply in 2567 (production:
   1,055 with outpatient figures in 2566, 5,600 in 2567), so a total of whoever reported would jump for a reason that is
   not care. These lines describe the facilities production carries, not the country's whole service.
-- Not shown: doctors, nurses and beds by year (production keeps one year), and figures before 2565.
+- The patient series starts in fiscal year 2565 and covers outpatient visits and inpatient cases. Workforce trends come from the survey described in §7g.
+
+## 7g. How the area has changed (0.8.0, at the owner's request)
+
+- The country, province and district panels read CityMETER Administrative Area's shared context files by relative URL
+  under `../administrativearea/data/trend/`. The population view reads the place itself by month and shares its
+  population pack with the existing 60+ section. For annual measures, the district panel shows the province's figures
+  and labels them as such. The facility filters do not change these area figures.
+- Doctors and Nurses read `health-doctors.json` and `health-nurses.json` for calendar years 2558–2567 BE (2015–2024),
+  with a national series and province series. The Office of the Permanent Secretary, Ministry of Public Health counts
+  people at service units that responded to the health-resource survey. The chart states that coverage below the line.
+  Counts can change with the number of responding units. They describe the survey coverage and cannot establish
+  how many registered clinicians work in an area, the staffing at a given facility, or access to care.
+- In 2562 BE (2019), only five provinces have reported counts in the shared files. The other province-year cells are
+  `no_data`, not zero, and the line leaves a gap. From 2565 BE (2022), the source also counts technical nurses.
+  The nurse chart uses separate definition segments and leaves the two lines unjoined at that year.
+- Each view has its own unit, range controls, table and source. If a selected file is unavailable, the panel gives a
+  status for that view and keeps the switch available.
 
 ## 8. Not published
 
