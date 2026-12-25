@@ -292,6 +292,9 @@ export default {
     'สถานะรหัสในทะเบียน HCODE': 'Code status in the HCODE register',
     'ยกเลิกรหัสในทะเบียน': 'Code cancelled in the register',
     'ไม่มีหมุด': 'No pin',
+    'หมุดรอตรวจ': 'Pin being checked',
+    'แก้จุดแล้ว': 'Point corrected',
+    'รอตรวจก่อนแสดงหมุด': 'to be checked before a pin is shown',
     'ไม่มีหมุด · นับในพื้นที่ตามทะเบียน': 'No pin · counted in its area per the register',
     'หมุดของ CityMETER Hospital': 'Pin from CityMETER Hospital',
     'คู่เทียบ': 'Comparables',
@@ -490,6 +493,7 @@ export default {
     }],
   ],
   patterns: [
+    [re(`จุดที่มีอยู่นอกจังหวัดตามทะเบียน ([\\d.]+) กม\\.`), (m) => `The point on file stands ${m[1]} km outside the registered province`],
     // Titles: "[page] · CityMETER" — the page part
     [/^เตียง (.+)$/, (m, t) => { const p = t.known(m[1]); return p ? `Beds in ${p}` : null; }],
     [/^สถานพยาบาล (.+)$/, (m, t) => { const p = t.known(m[1]); return p ? `Facilities in ${p}` : null; }],

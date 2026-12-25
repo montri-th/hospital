@@ -55,17 +55,33 @@ test('membership: a placed row sits in an existing production district of its ow
   assert.deepEqual(Object.keys(raw.meta.adminMethods), raw.vocab.admin);
 });
 
-test('points are CityMETER production points, inside Thailand; HCODE records carry none; never invented', () => {
+test('points are CityMETER production points, inside Thailand, but for the reviewed ones; HCODE records carry none; never invented', () => {
   const {raw, data} = load();
-  const pts = data.rows.filter(hasPoint);
+  const pts = data.rows.filter(hasPoint), review = raw.meta.points.review;
   assert.equal(pts.length, raw.meta.counts.points);
-  assert.equal(pts.length, raw.meta.counts['src.production']);
-  assert.ok(pts.every(r => r.coordRole === 'production' && r.source.id === 'production' && r.id.startsWith('CMH-')), 'every drawn point is production’s own');
+  assert.equal(pts.length + review.held.length, raw.meta.counts['src.production'], 'every production record has its pin or stands in the review');
+  assert.ok(pts.every(r => r.source.id === 'production' && r.id.startsWith('CMH-')), 'every drawn point belongs to a production record');
+  assert.deepEqual(pts.filter(r => r.coordRole !== 'production').map(r => [r.id, r.coordRole, r.pointChecked]), review.corrected.map(c => [c.key, 'corrected', c.checkedOn]));
   assert.ok(pts.every(r => r.latitude > 5.5 && r.latitude < 20.6 && r.longitude > 97.3 && r.longitude < 105.7), 'inside Thailand');
   assert.ok(pts.every(r => Math.round(r.latitude * 1e6) / 1e6 === r.latitude), 'six decimals');
-  assert.ok(data.rows.filter(r => !hasPoint(r)).every(r => r.latitude === null && r.longitude === null && r.source.id === 'hcode'));
+  assert.ok(data.rows.filter(r => !hasPoint(r)).every(r => r.latitude === null && r.longitude === null && (r.source.id === 'hcode' || r.heldKm > 0)));
   assert.equal(raw.meta.points.requests, 928, 'one request per production district');
   assert.match(raw.meta.points.receiptsSha256, /^[a-f0-9]{64}$/);
+});
+
+test('the point review (0.8.11): a corrected point stands where the research master accepted it; a point more than 2 km outside the registered province is held back', () => {
+  const {raw, data} = load(), rule = readJSON('scripts/point-review.json'), review = raw.meta.points.review;
+  const byId = new Map(data.rows.map(r => [r.id, r]));
+  assert.deepEqual(review.corrected, rule.corrections.map(({key, from, to, checkedOn, basis}) => ({key, from, to, checkedOn, basis})));
+  for (const c of rule.corrections) assert.deepEqual([byId.get(c.key).latitude, byId.get(c.key).longitude], c.to);
+  assert.equal(byId.get('CMH-41373').rail, null, 'จักรีนฤบดินทร์ in Bang Phli: no operating station within 2 km');
+  assert.equal(review.held.length, 20);
+  for (const [key, province, km] of review.held) {
+    const r = byId.get(key);
+    assert.ok(!hasPoint(r) && r.heldKm === km && km > rule.hold.outsideProvinceM / 1000, key);
+    assert.equal(r.province, province, `${key} keeps its registered province`);
+    assert.ok(r.rail === null && r.railNext === null && r.name, key);
+  }
 });
 
 test('groups and affiliations partition the rows; the filters agree with them', () => {
@@ -107,7 +123,7 @@ test('accreditation, lab prices and services are per facility, dated, and never 
   assert.ok(svc.every(r => !r.svc.on || iso.test(r.svc.on)));
   assert.equal(data.rows.filter(r => r.level).length, raw.meta.counts.level);
   assert.equal(data.rows.filter(r => r.role).length, raw.meta.counts.role);
-  assert.ok(data.rows.filter(r => r.role).every(hasPoint), 'the NHSO role comes with the production record');
+  assert.ok(data.rows.filter(r => r.role).every(r => r.source.id === 'production'), 'the NHSO role comes with the production record');
 });
 
 test('context from CityMETER Transit: straight-line distances agree with the published points', () => {

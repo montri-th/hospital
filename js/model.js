@@ -154,6 +154,9 @@ export function decodeDataset(json, index) {
   const basketItems = M.basket?.items || [];
   const svcMeta = M.services || {domains: [], named: [], programmes: []};
   const siteGroups = json.siteGroups || {}, siteSources = M.siteGroups?.sources || {}, siteCredits = M.siteGroups?.credits || {};
+  // Points reviewed after the build (scripts/apply-points.py): a corrected point keeps the day it was checked, and a point
+  // that stands outside the province of the facility's own register row is held back — the row stays in every count.
+  const corrected = new Map((M.points?.review?.corrected || []).map(p => [p.key, p])), held = new Map((M.points?.review?.held || []).map(h => [h[0], h[2]]));
   const rows = [];
   let dropped = 0;
   for (let i = 0; i < n; i++) {
@@ -181,7 +184,8 @@ export function decodeDataset(json, index) {
       svc: s ? {domains: (s.d || []).map(d => svcMeta.domains[d]).filter(Boolean), named: (s.a || []).map(a => svcMeta.named[a]).filter(Boolean),
         programmes: (s.p || []).map(p => svcMeta.programmes[p]).filter(Boolean), team: Boolean(s.t), on: s.on || ''} : null,
       area, province, admin: V.admin?.[c.admin[i]] || 'none',
-      longitude: Number.isFinite(lon) ? lon : null, latitude: Number.isFinite(lat) ? lat : null, coordRole: Number.isFinite(lat) ? 'production' : '',
+      longitude: Number.isFinite(lon) ? lon : null, latitude: Number.isFinite(lat) ? lat : null, coordRole: Number.isFinite(lat) ? (corrected.has(c.key[i]) ? 'corrected' : 'production') : '',
+      pointChecked: corrected.get(c.key[i])?.checkedOn || '', heldKm: held.get(c.key[i]) || 0,
       source: sources[c.src[i]] || {id: '', th: '', url: ''}, url: c.url[i] >= 0 ? json.urls[c.url[i]] : '',
       registry: c.reg[i] === 1 ? 'cancelled' : c.reg[i] === 0 ? 'active' : '',
       rail: c.rail[i] >= 0 ? {station: stations[c.rail[i]], m: c.railM[i]} : null,

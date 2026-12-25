@@ -19,7 +19,7 @@ test('first Aha (snapshot fixture, beds): the three เขต with the most regi
   // Rail (CityMETER · Transit): within 500 m of an operating station, rows with a point only; both bases stated.
   assert.equal(RAIL_M, 500);
   assert.deepEqual([a.rail.focus.within, a.rail.focus.base, a.rail.focus.noPoint], [4198, 10983, 1]);
-  assert.deepEqual([a.rail.rest.within, a.rail.rest.base, a.rail.rest.noPoint], [8285, 22430, 616]);
+  assert.deepEqual([a.rail.rest.within, a.rail.rest.base, a.rail.rest.noPoint], [8285, 22424, 622]);
   assert.equal(a.rail.focus.base + a.rail.focus.noPoint, a.value, 'beds with and without a point add up to the focus');
   // The district with the most beds outside Bangkok.
   assert.deepEqual([a.outside.id, a.outside.name, a.outside.province, a.outside.value], ['5001', 'เมืองเชียงใหม่', 'CMI', 4113]);

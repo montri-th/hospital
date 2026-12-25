@@ -37,7 +37,7 @@
   "ha": 1726,
   "jci": 23,
   "level": 905,
-  "points": 12516,
+  "points": 12496,
   "ref": 74,
   "registry.cancelled": 31,
   "role": 12516,
@@ -52,6 +52,11 @@
   "src.production": 12516,
   "stations.construction": 81,
   "stations.operating": 145
+ },
+ "points": {
+  "corrected": 1,
+  "drawn": 12496,
+  "held": 20
  },
  "rows": 41828,
  "siteGroups": {

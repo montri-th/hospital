@@ -61,7 +61,7 @@ test('first screen (beds): the Aha with numerator and denominator, the rail comp
   const o = text(views().overview);
   assert.ok(o.includes('32% ของเตียงในกรุงเทพมหานคร อยู่ใน 3 เขตนี้'), o.slice(0, 300));
   assert.ok(o.includes('ราชเทวี · บางกอกน้อย · ปทุมวัน') && o.includes('10,984 จาก 34,030 เตียง'), 'the share of the province\'s whole total');
-  assert.ok(o.includes('ใกล้รถไฟฟ้า ≤ 500 ม. 3 เขตนี้ 38% 4,198 จาก 10,983 เตียง') && o.includes('เขตอื่น 37% 8,285 จาก 22,430 เตียง'), 'both bases in the accessible text');
+  assert.ok(o.includes('ใกล้รถไฟฟ้า ≤ 500 ม. 3 เขตนี้ 38% 4,198 จาก 10,983 เตียง') && o.includes('เขตอื่น 37% 8,285 จาก 22,424 เตียง'), 'both bases in the accessible text');
   assert.ok(o.includes('อันดับ 1 นอกกรุงเทพมหานคร: อำเภอเมืองเชียงใหม่ เชียงใหม่ 4,113 เตียง'));
   assert.ok(!o.includes('มากกว่าทุกเขตของกรุงเทพมหานคร'), 'เมืองเชียงใหม่ holds fewer beds than ราชเทวี');
   assert.ok(o.includes('สถานีที่มีเตียงรอบ ๆ มากที่สุด') && o.includes('อนุสาวรีย์ชัยสมรภูมิ (สุขุมวิท) 6 แห่ง · 1,490 เตียง'));
@@ -101,7 +101,7 @@ test('district, station, affiliation and facility panels: ranks, shares, straigh
   assert.ok(h.includes('วันที่มีผลไม่ระบุในแหล่ง'), 'the price date is a field of the closed source details');
   assert.ok(h.includes('คู่เทียบ 3 แห่ง โรงพยาบาลเอกชน 269–1,076 เตียง ≤ 5 กม.'), 'the comparison rule as chips');
   assert.ok(h.includes('โรงพยาบาลสมิติเวช 2.9 กม. · 275 เตียง · HA ขั้นมาตรฐาน'));
-  assert.ok(h.includes('สถานพยาบาลบนแผนที่รอบ 5 กม. 114 แห่ง · 14,652 เตียง'));
+  assert.ok(h.includes('สถานพยาบาลบนแผนที่รอบ 5 กม. 113 แห่ง · 14,252 เตียง'));
   assert.ok(h.includes('สาขาที่เว็บไซต์ระบุ') && h.includes('อีก 18 สาขา'), 'long service lists fold after eight');
   assert.ok(h.includes('ปลูกถ่ายตับ (สมาชิกสามัญ)') && !h.includes('รายชื่อโรงพยาบาลสมาชิก'), 'programme scopes in the words people read');
   const ch = text(v.aff);

@@ -1,0 +1,9 @@
+{
+ "schema": "citymeter-hospital-point-review/1",
+ "readOn": "2026-12-26",
+ "corrections": [
+  {"key": "CMH-41373", "from": [13.765892, 100.526887], "to": [13.52645, 100.760843], "tab": "22_LOCATION_CORRECTIONS", "checkedOn": "2026-11-13",
+   "basis": "the place point the Ramathibodi Foundation links for its Bang Phli campus; the former point stood on the Bangkok campus, 36.7 km away"}
+ ],
+ "hold": {"outsideProvinceM": 2000, "outline": "data/provinces.geojson"}
+}

@@ -41,7 +41,7 @@ npm test    # unit tests บนข้อมูลจริง (node --test)
 
 ## ข้อมูล
 
-- `data/hospitals.json` — 41,828 รายการจากชีตวิจัย (12,516 จาก CityMETER production พร้อมหมุด + 29,312 จากทะเบียน HCODE) ไม่เผยแพร่ชีตหรือแท็บที่อ่าน — `scripts/build-data.py`
+- `data/hospitals.json` — 41,828 รายการจากชีตวิจัย (12,516 จาก CityMETER production แสดงหมุด 12,496 + 29,312 จากทะเบียน HCODE) ไม่เผยแพร่ชีตหรือแท็บที่อ่าน — `scripts/build-data.py`
 - `data/area-index.json`, `data/frames/{CODE}.json`, `data/provinces.geojson` — เขต/อำเภอและจังหวัดของ CityMETER production — `scripts/build-boundaries.py`
 - `data/boundary-receipts.json` — ใบรับของทุก response จาก production base info
 - `data/trend/opd-visits.json` `ipd-cases.json` และ `*-facilities.json` (0.7.0) — ผู้ป่วยนอกและผู้ป่วยในรายปีงบประมาณ 2565–2568 จาก CityMETER production: พื้นที่นับเฉพาะสถานพยาบาลที่มีตัวเลขครบทุกปี · `data/trend/services-receipts.json` ใบรับ · สร้างด้วย `scripts/build-trend.py`
