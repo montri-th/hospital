@@ -35,6 +35,11 @@ const count = (one, many) => (el, t) => t.plural(el.previousElementSibling?.text
 
 export default {
   exact: {
+    'ปีงบประมาณ': 'Fiscal years',
+    'ผู้ป่วยนอกและผู้ป่วยใน: สถานพยาบาลชุดเดิมทุกปี': 'Outpatients and inpatients: the same facilities every year',
+    'ผู้ป่วยนอกและผู้ป่วยในรายปี': 'Outpatients and inpatients by year',
+    'อาคาร:': 'Buildings:',
+    '| อาคาร:': '| Buildings:',
     // Page and header
     'เตียงสถานพยาบาลกระจุกอยู่ตรงไหน และใกล้รถไฟฟ้าแค่ไหน': 'Where are hospital beds concentrated, and how close are they to rail transit?',
     'แผนที่ 3 มิติของสถานพยาบาลทั่วประเทศ ระดับเขต/อำเภอ': 'a 3D map of health facilities nationwide, by district',

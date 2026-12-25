@@ -126,7 +126,7 @@ const trendOf = ctx => (ctx?.trend?.html ? ctx.trend.source : '');
  * with a figure in every year, or one facility's own years. Nothing when the files are not in or hold nothing here.
  */
 export const patientSection = ctx => (ctx?.patients?.html
-  ? `<section class="panel-section trend-section patient-section"><div class="section-heading">${heading('dataset', ctx.patients.facility ? 'ผู้ป่วยนอกและผู้ป่วยในรายปี' : 'ผู้ป่วยนอกและผู้ป่วยใน: สถานพยาบาลชุดเดิมทุกปี')}<span class="hint">ปีงบประมาณ · production</span></div>${ctx.patients.html}</section>`
+  ? `<section class="panel-section trend-section patient-section"><div class="section-heading">${heading('dataset', ctx.patients.facility ? 'ผู้ป่วยนอกและผู้ป่วยในรายปี' : 'ผู้ป่วยนอกและผู้ป่วยใน: สถานพยาบาลชุดเดิมทุกปี')}<span class="hint">ปีงบประมาณ</span></div>${ctx.patients.html}</section>`
   : '');
 const patientsOf = ctx => (ctx?.patients?.html ? ctx.patients.source : '');
 const trendSources = ctx => [trendOf(ctx), patientsOf(ctx)].filter(Boolean).join(' · ');
@@ -363,26 +363,27 @@ function selectionNote(p, place, ctx) {
 export function renderArea(p, classOf, ctx = {}) {
   if (!p) return '';
   const unit = ctx.unit, a = p.area, w = p.words;
-  const place = `${w.area}${a.name}`, prov = provinceName(a.province);
-  const rank = p.rank ? `<p class="rank-line">${pic('rank')}อันดับ ${num(p.rank)} จาก ${num(p.rankOf)} ทั่วประเทศ${p.rankProvince && p.rankProvinceOf > 1 ? ` · ${num(p.rankProvince)} จาก ${num(p.rankProvinceOf)} ใน${esc(prov)}` : ''}</p>` : '';
+  // `p.sub` (js/sublevel.js#subView): the same reading for a subdistrict; `prov` is then the area above it, its district.
+  const sub = p.sub || null, place = `${w.area}${a.name}`, prov = sub ? sub.over : provinceName(a.province);
+  const rank = sub ? sub.rank && `<p class="rank-line">${pic('rank')}${esc(sub.rank)}</p>` : p.rank ? `<p class="rank-line">${pic('rank')}อันดับ ${num(p.rank)} จาก ${num(p.rankOf)} ทั่วประเทศ${p.rankProvince && p.rankProvinceOf > 1 ? ` · ${num(p.rankProvince)} จาก ${num(p.rankProvinceOf)} ใน${esc(prov)}` : ''}</p>` : '';
   const listLimit = 30;
   const share = p.count && p.provinceValue ? pct(p.value, p.provinceValue) : '—';
   const shareDetail = p.count && p.provinceValue ? `${num(p.value)} จาก ${num(p.provinceValue)} ${unit.one}ของ${prov}` : '';
   const railShare = p.rail?.base ? pct(p.rail.within, p.rail.base) : '—';
   const head = `<section class="detail-head">
       <button type="button" class="btn quiet back" data-action="back">กลับ</button>
-      <p class="eyebrow">${esc(w.area)} · <button type="button" class="link-button" data-action="select-province" data-id="${esc(a.province)}">${esc(prov)}</button></p>
+      <p class="eyebrow">${esc(w.area)} · ${sub ? `<button type="button" class="link-button" data-action="select-area" data-id="${esc(sub.district)}">${esc(prov)}</button> · ` : ''}<button type="button" class="link-button" data-action="select-province" data-id="${esc(a.province)}">${esc(sub ? sub.province : prov)}</button></p>
       <h2>${esc(place)}</h2>${LANG === 'en' ? `<p class="subtle" lang="th" translate="no">${esc(place)}</p>` : a.nameEn ? `<p class="subtle">${esc(a.nameEn)}</p>` : ''}
       ${rank}
       <div class="metrics compact">${metricTile(p.beds, 'เตียง', 'beds', p.bedsUnknown ? `ไม่ทราบจำนวนเตียง ${num(p.bedsUnknown)} แห่ง` : '')}${metricTile(p.count, 'แห่ง', 'hospital')}${metricTile(share, `ของ${prov}`, 'province', shareDetail)}${metricTile(railShare, 'ใกล้รถไฟฟ้า', 'rail', p.rail?.base ? railDetail(p.rail, unit) : '')}</div>
-      ${selectionNote(p, place, ctx)}
-      ${actionBar({kind: 'area', area: {place, province: prov}})}
-      <div class="detail-actions">${p.count ? '<button type="button" class="btn" data-action="open-table">ดูรายชื่อ</button><button type="button" class="btn quiet" data-action="open-charts">เปรียบเทียบพื้นที่</button>' : ''}${link(productionLink({province: a.province, area: a.id}), 'ดูใน CityMETER', 'btn quiet source-link')}</div>
+      ${sub?.note || selectionNote(p, place, ctx)}
+      ${actionBar({kind: 'area', area: {place, province: sub ? sub.where : prov}})}
+      <div class="detail-actions">${p.count ? '<button type="button" class="btn" data-action="open-table">ดูรายชื่อ</button><button type="button" class="btn quiet" data-action="open-charts">เปรียบเทียบพื้นที่</button>' : ''}${link(sub ? sub.href : productionLink({province: a.province, area: a.id}), 'ดูใน CityMETER', 'btn quiet source-link')}</div>
     </section>
 `;
-  const boundary = `${place} ${prov}`;
+  const boundary = `${place} ${sub ? sub.where : prov}`;
   if (!p.count) return `${head}${trendSection(ctx)}${patientSection(ctx)}${ctx.areaTrends || ''}${provenance(ctx, boundary, {trend: trendSources(ctx)})}`;
-  return `${head}    <section class="panel-section"><div class="section-heading">${heading('segment', 'ประเภท')}<span class="hint">${esc(unit.one)}</span></div>${groupBars(p.byGroup, unit)}</section>
+  return `${head}${ctx.subareas || ''}    <section class="panel-section"><div class="section-heading">${heading('segment', 'ประเภท')}<span class="hint">${esc(unit.one)}</span></div>${groupBars(p.byGroup, unit)}</section>
     <section class="panel-section"><div class="section-heading">${heading('beds', 'ขนาดตามจำนวนเตียง')}<span class="hint">แห่ง</span></div>${sizeBars(p.sizes)}</section>
     <section class="panel-section"><div class="section-heading">${heading('affiliation', 'สังกัด')}<span class="hint">${esc(unit.one)}</span></div>${affBars(p.affs, unit)}${accreditedLine(p.accredited, p.count)}</section>
     ${stationRanking(p.stations, unit, {title: 'สถานีใกล้สถานพยาบาล'})}
@@ -518,7 +519,7 @@ export function renderFacility(d, ctx = {}) {
   const levelChip = r.level ? `<span class="fact-chip" title="ระดับตามทะเบียน HCODE${r.level.th ? ` · ${esc(r.level.th)}` : ''}">${pic('level')}ระดับ ${esc(r.level.id)}${r.level.th ? ` · ${esc(r.level.th)}` : ''}</span>` : '';
   const haChip = r.ha ? `<span class="fact-chip" title="มาตรฐาน HA ที่เผยแพร่${r.ha.to ? ` · ช่วงรับรองถึง ${esc(thaiDate(r.ha.to))}` : ''}">${pic('accredit')}${esc(r.ha.th)}${r.ha.to ? ` · ถึง ${nw(esc(thaiDate(r.ha.to)))}` : ''}</span>` : '';
   const jciChip = r.jci.length ? `<span class="fact-chip" title="${esc(r.jci.map(j => j.programme).join(' · '))}">${pic('accredit')}JCI${r.jci.length > 1 ? ` · ${num(r.jci.length)} โปรแกรม` : ''}</span>` : '';
-  const roleChip = r.role ? `<span class="fact-chip" title="บทบาทในเครือข่ายหน่วยบริการ สปสช. (CityMETER Hospital)">${pic('network')}${esc(r.role.th)}</span>` : '';
+  const roleChip = r.role ? `<span class="fact-chip" data-fact="nhso-role" title="บทบาทในเครือข่ายหน่วยบริการ สปสช. (CityMETER Hospital)">${pic('network')}${esc(r.role.th)}</span>` : '';
   // A Social Security main hospital of the year's list (Hospital 0.5.16): the chip opens every facility on that list.
   const sso = r.sso || null, ssoYear = sso ? esc(String(sso.year)) : '';
   const ssoChip = sso ? `<button type="button" class="fact-chip" data-action="filter-sso" data-value="${ssoYear}" title="สถานพยาบาลหลักประกันสังคม ปี ${ssoYear} · ดูทุกแห่งในรายชื่อนี้">${pic('network')}ประกันสังคม ${ssoYear}</button>` : '';
