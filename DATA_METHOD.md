@@ -128,6 +128,17 @@ Never: travel time, catchment, population ratios, market share or a referral net
 - **Lab basket level**: nearest-rank quintiles (P20/P40/P60/P80 = ฿1,470 · ฿2,026 · ฿2,570 · ฿3,598.69) of the basket
   sum over the 262 facilities with all six items; equal sums share a level (`meta.basket`). Shown per facility only.
 
+## 6s. Subdistricts (แขวง/ตำบล)
+
+A district opens into its subdistricts: `at=BKK/S/103902`. The codes, the names and the outlines are those CityMETER · Administrative Area publishes (`../administrativearea/data/subdistricts/<CODE>.json`, format `citymeter-subdistricts/1`), read by relative URL one province at a time and never copied here. They are frames for navigation and counting, not an official boundary certificate.
+
+- **Where a record stands.** A record stands where its own point stands; one whose point lies in another district than the one it is counted in stays with its district. Nothing is placed by the name of a place or by an address, and no record is moved to another district.
+- **This release.** 1,502 of 1,597 facilities with recorded beds stand in a subdistrict (94.1%). The others: 75 have no usable point; 5 lie outside every outline of their province; 15 have a point in another district than the one they are counted in.
+- **The sum.** The subdistricts of a district plus “ไม่ระบุแขวง/ตำบล” are the figure the page shows for the district, in each measure the level opens for (`tests/sublevel.test.js`).
+- **Not known is not zero.** A subdistrict without a record reads as none only when every record of the district has a place; otherwise it is hatched, because one of them may stand there. Records whose value nobody recorded add nothing and are named apart.
+- **Measures.** It opens by beds: nearly every facility that reports beds has a point. By facilities the page stays at districts, because the private clinics of the national register carry neither a point nor a subdistrict code (12,325 of 41,828 facilities could be placed, 29.5%).
+- **Colours and figures.** The page's own scale over the subdistricts of the open district (`js/sublevel.js` gives `buildAreaModel` and the district panel an index of subdistricts). No figure per square kilometre.
+
 ## 7. Colour and categorical rules
 
 - Beds → Location Intelligence Profile for LDS 0.9.7 `li.supply` (capacity at hand); records → LDS 0.9.7 `count`. All 41
