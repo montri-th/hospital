@@ -11,7 +11,7 @@ constants.
 
 - **เตียง** = จำนวนเตียงที่ทะเบียนสถานพยาบาล HCODE รายงาน (`official_reported_beds_text`) รวมต่อพื้นที่ ไม่ใช่เตียงที่เปิดใช้จริง เตียงว่าง อัตราครองเตียง หรือขนาดตลาด สถานพยาบาลที่ทะเบียนรายงานว่าไม่มีเตียง (หน่วยปฐมภูมิ คลินิก) นับเป็น 0 เตียง ส่วนที่ไม่ทราบจำนวนเตียงไม่นับเป็น 0 (แยกเป็น “ไม่ทราบ” ลายทแยง)
 - **แห่ง** = หนึ่งรายการของทะเบียน (ชุด Hospital ของ CityMETER production หรือทะเบียน HCODE) ที่เจ้าของอนุมัติเข้าขอบเขต ยังไม่ได้ตรวจภาคสนามว่ายังเปิดอยู่ ชุดข้อมูลเป็น research master ไม่ใช่สำมะโนสถานพยาบาลที่ไม่ซ้ำกัน
-- **หมุดบนแผนที่** = จุดของชุด Hospital ใน CityMETER production (12,516 แห่ง) รายการจาก HCODE ส่วนใหญ่เป็นคลินิก ไม่มีหมุด แต่นับในเขต/อำเภอและรายชื่อตามทะเบียน “สถานพยาบาลบนแผนที่รอบ 5 กม.” และตัวเลขรอบสถานีนับเฉพาะที่มีหมุด
+- **หมุดบนแผนที่** = จุดของชุด Hospital ใน CityMETER production (12,516 แห่ง) แสดง 12,496 แห่ง อีก 20 แห่งจุดอยู่นอกจังหวัดที่ขึ้นทะเบียนเกิน 2 กม. จึงพักหมุดไว้จนกว่าจะตรวจ แต่ยังนับในทุกยอดของพื้นที่ (ข้อ 4) รายการจาก HCODE ส่วนใหญ่เป็นคลินิก ไม่มีหมุด แต่นับในเขต/อำเภอและรายชื่อตามทะเบียน “สถานพยาบาลบนแผนที่รอบ 5 กม.” และตัวเลขรอบสถานีนับเฉพาะที่มีหมุด
 - **สัดส่วนของจังหวัด** = เตียง (หรือแห่ง) ในพื้นที่ ÷ ทั้งจังหวัดในตัวกรอง
 - **ใกล้รถไฟฟ้า** = ห่างจุดอ้างอิงของสถานีที่เปิดแล้วไม่เกิน 500 ม. เป็นระยะตรง ไม่ใช่ระยะเดินหรือเวลาเดินทาง นับเฉพาะสถานพยาบาลที่มีหมุด (ตัวตั้งและตัวหารอยู่ในคำอธิบายของแต่ละแท่ง)
 - **สังกัด / ระดับ** = ตามทะเบียน HCODE (ระดับ A · S · M1 · M2 · F1 · F2 · F3 ของแผนพัฒนาระบบบริการสุขภาพ)
@@ -95,7 +95,18 @@ registered district. Province totals reconcile with `03_AREA_SUMMARY` at build t
 
 Production's own points (`layer-hospital-detail`, joined by `main_code` = `citymeter_main_code`), 6 decimals, one symbol
 per row, never clustered. HCODE rows carry no point in the sheet and get none: they count in their district and lists,
-never as a pin. 98.6% of the beds (183,887 of 186,453) belong to rows with a point.
+never as a pin. 98.6% of the beds (183,851 of 186,453) belong to rows with a point.
+
+**Review of 2026-12-26 (0.8.11).** `scripts/apply-points.py` reads `scripts/point-review.json` and writes the result to
+`meta.points.review`:
+
+- โรงพยาบาลรามาธิบดีจักรีนฤบดินทร์ (CMH-41373) stood on Ramathibodi's Bangkok campus, 36.7 km from its own campus in Bang Phli. It
+  takes the point the research master accepted (tab 22_LOCATION_CORRECTIONS, checked 13 November 2026); no operating or
+  building station is within 2 km of it, so its rail fields are empty.
+- A production point more than 2 km outside the province of the facility's own register row contradicts the register
+  (20 facilities: 2.4 to 145.6 km outside). Neither side is confirmed, so the facility keeps its place in every count and
+  list, by its register district, and gets no pin; its page says how far outside the point on file stands. Points up to
+  2 km outside stay: the published outlines are simplified, and facilities stand on both sides of a border road.
 
 ## 5. Context from the same registry (straight lines, build time)
 
@@ -115,7 +126,7 @@ Never: travel time, catchment, population ratios, market share or a referral net
   share of the measure within 500 m of an operating station among the focus rows with a point vs the rest of the
   province's placed rows with a point. Outside finding: the district(s) with the most of the measure outside that
   province. Snapshot (beds): Bangkok · ราชเทวี 5,891 · บางกอกน้อย 2,863 · ปทุมวัน 2,230 = 10,984 / 34,030 (32%); rail 38%
-  (4,198/10,983) vs 37% (8,285/22,430); outside: เมืองเชียงใหม่ 4,113. Snapshot (records): Bangkok · บางกะปิ 150 ·
+  (4,198/10,983) vs 37% (8,285/22,424); outside: เมืองเชียงใหม่ 4,113. Snapshot (records): Bangkok · บางกะปิ 150 ·
   จตุจักร 148 = 298 / 3,439 (9%; the third district is tied); outside: หาดใหญ่ 460 — more than any เขต.
 - **A selection without beds** (primary care, clinics): the Aha shows its records and offers the record measure
   (“นับเป็นแห่ง”); the map shows measured zeros.
@@ -133,7 +144,7 @@ Never: travel time, catchment, population ratios, market share or a referral net
 A district opens into its subdistricts: `at=BKK/S/103902`. The codes, the names and the outlines are those CityMETER · Administrative Area publishes (`../administrativearea/data/subdistricts/<CODE>.json`, format `citymeter-subdistricts/1`), read by relative URL one province at a time and never copied here. They are frames for navigation and counting, not an official boundary certificate.
 
 - **Where a record stands.** A record stands where its own point stands; one whose point lies in another district than the one it is counted in stays with its district. Nothing is placed by the name of a place or by an address, and no record is moved to another district.
-- **This release.** 1,502 of 1,597 facilities with recorded beds stand in a subdistrict (94.1%). The others: 75 have no usable point; 5 lie outside every outline of their province; 15 have a point in another district than the one they are counted in.
+- **This release.** 1,503 of 1,597 facilities with recorded beds stand in a subdistrict (94.1%). The others: 77 have no usable point; 2 lie outside every outline of their province; 15 have a point in another district than the one they are counted in.
 - **The sum.** The subdistricts of a district plus “ไม่ระบุแขวง/ตำบล” are the figure the page shows for the district, in each measure the level opens for (`tests/sublevel.test.js`).
 - **Not known is not zero.** A subdistrict without a record reads as none only when every record of the district has a place; otherwise it is hatched, because one of them may stand there. Records whose value nobody recorded add nothing and are named apart.
 - **Measures.** It opens by beds: nearly every facility that reports beds has a point. By facilities the page stays at districts, because the private clinics of the national register carry neither a point nor a subdistrict code (12,325 of 41,828 facilities could be placed, 29.5%).
@@ -340,7 +351,8 @@ https pages; production rows link to the same district on CityMETER production (
   campuses that hold several hospitals (Bangkok Hospital, Pat Rangsit, Lanna, Sikarin) and the university campuses that
   hold another hospital's pin (Srinagarind, Ramathibodi); 40 own areas with no drawn building inside; โรงพยาบาลพระศรีมหาโพธิ์
   wider than 1,100 m. A layout check turns a row into `osm_polygon+site_layout`.
-- โรงพยาบาลรามาธิบดีจักรีนฤบดินทร์ (CMH-41373, Samut Prakan) has its pin inside Ramathibodi's Bangkok campus.
+- 20 production points stand more than 2 km outside the province of the facility's own register row (§4): which of the two is
+  right is open for each; the page draws no pin until the research sheet names the accepted point.
 - One HA directory category reads as published (“HA Accreditation2”, 1 row) until the sheet names its stage.
 - Social Security 2569 (§7d): จุฬารัตน์ 3 อินเตอร์ is marked on the register's active code `HCODE-HA0000008` (no pin); production's
   `CMH-11771` has the pin under a cancelled code. Which record the map should mark is open.
@@ -356,6 +368,8 @@ python3 -I scripts/build-data.py --tabs $BUILD/tabs --api $BUILD/api --points $B
     --index data/area-index.json --transit <montri-th/transit checkout> --out .
 # campus sites: the CSV export of the live 49_SITE_BOUNDARY_CHECK tab (or --sites <CSV> on build-data.py)
 python3 -I scripts/apply-sites.py --sites <49_SITE_BOUNDARY_CHECK.csv>
+# reviewed points (§4): scripts/point-review.json holds the corrections and the rule; a second run changes nothing
+python3 -I scripts/apply-points.py
 # Social Security main hospitals: the 23_SSO_NETWORK_2569 tab read back and reduced to one line per hospital (§7d)
 python3 -I scripts/build-sso.py --crosswalk <reduced tab> --rows-sha256 <SHA-256 of the tab rows> --read-on <YYYY-MM-DD>
 python3 scripts/build-pictogram-font.py <MaterialSymbolsRounded[FILL,GRAD,opsz,wght].ttf>

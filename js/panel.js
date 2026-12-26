@@ -532,8 +532,8 @@ export function renderFacility(d, ctx = {}) {
   // The facility's campus site (49_SITE_BOUNDARY_CHECK, Hospital 0.5.2): its buildings, as the map shows them together.
   const siteChip = r.site ? `<span class="fact-chip" title="อาคารในขอบเขตไซต์ของสถานพยาบาล · ${esc(r.site.source || 'งานวิจัย')}${r.site.on ? ` · ${esc(thaiDate(r.site.on))}` : ''}">${pic('building')}ทั้ง${esc(SITE_WORD[d.group?.id] || 'โครงการ')} ${nw(`${num(r.site.n)} อาคาร`)}</span>` : '';
   const point = coords
-    ? `<span class="data-number">${esc(coords)}</span><br><span class="hint">หมุดของ CityMETER Hospital</span>`
-    : '<span>ไม่มีหมุด · นับในพื้นที่ตามทะเบียน</span>';
+    ? `<span class="data-number">${esc(coords)}</span><br><span class="hint">${r.pointChecked ? `แก้จุดแล้ว · ตรวจ ${esc(thaiDate(r.pointChecked))}` : 'หมุดของ CityMETER Hospital'}</span>`
+    : r.heldKm ? `<span>จุดที่มีอยู่นอกจังหวัดตามทะเบียน ${esc(String(r.heldKm))} กม. · รอตรวจก่อนแสดงหมุด</span>` : '<span>ไม่มีหมุด · นับในพื้นที่ตามทะเบียน</span>';
   const haDates = r.ha ? [r.ha.issued ? `ออก ${thaiDate(r.ha.issued)}` : '', r.ha.to ? `ถึง ${thaiDate(r.ha.to)}` : '', r.ha.asOf ? `ข้อมูล ณ ${thaiDate(r.ha.asOf)}` : ''].filter(Boolean).join(' · ') : '';
   const sourceLink = r.source?.id === 'production' ? link(productionLink({province: r.province, area: r.area}), 'ดูใน CityMETER') : link(r.source?.url, 'เว็บทะเบียน');
   return `<section class="detail-head store">
@@ -542,7 +542,7 @@ export function renderFacility(d, ctx = {}) {
         <p class="eyebrow eyebrow-cue">${esc(d.group?.th || '')}${r.rawType && r.rawType !== d.group?.th ? ` · ${esc(r.rawType)}` : ''}</p>
         <h2>${esc(r.name || 'ไม่มีชื่อ')}</h2>
         ${subLine(r, 'branch-name', 'p')}</div></div>
-      <div class="fact-chips">${bedsChip}${areaChip}${affChip}${levelChip}${haChip}${jciChip}${roleChip}${ssoChip}${siteChip}${railChip}${nextChip}${buildingChip}${cancelled}${coords ? '' : '<span class="fact-chip is-quiet">ไม่มีหมุด</span>'}</div>
+      <div class="fact-chips">${bedsChip}${areaChip}${affChip}${levelChip}${haChip}${jciChip}${roleChip}${ssoChip}${siteChip}${railChip}${nextChip}${buildingChip}${cancelled}${coords ? '' : `<span class="fact-chip is-quiet">${r.heldKm ? 'หมุดรอตรวจ' : 'ไม่มีหมุด'}</span>`}</div>
       ${actionBar({kind: 'facility', row: r, area: d.area ? {place: `${w.area}${d.area.name}`, province: prov} : r.province ? {place: '', province: prov} : null,
         point: hasPoint(r) ? {lat: r.latitude, lon: r.longitude, role: 'point'} : null})}
       <details class="source-details"><summary>ที่มาและพิกัด</summary>
