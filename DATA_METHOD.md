@@ -7,7 +7,7 @@ constants.
 
 ## วิธีนับ — อ่านตัวเลขในหน้าอย่างไร
 
-หน้าจอไม่มีคำเตือน (กฎเจ้าของ ต่อจาก CityMETER · Hotel 0.3.1: “ไม่มี caveats เลย”) ทุกบรรทัดที่มาท้ายแผงมีลิงก์ “วิธีนับ” มาที่นี่ ขอบเขตของตัวเลขอยู่ตรงนี้ที่เดียว
+หน้าจอไม่มีคำเตือน (กฎเจ้าของ ต่อจาก CityMETER · Hotel 0.3.1: งดข้อความเตือนบนจอ) ทุกบรรทัดที่มาท้ายแผงมีลิงก์ “วิธีนับ” มาที่นี่ ขอบเขตของตัวเลขอยู่ตรงนี้ที่เดียว
 
 - **เตียง** = จำนวนเตียงที่ทะเบียนสถานพยาบาล HCODE รายงาน (`official_reported_beds_text`) รวมต่อพื้นที่ ไม่ใช่เตียงที่เปิดใช้จริง เตียงว่าง อัตราครองเตียง หรือขนาดตลาด สถานพยาบาลที่ทะเบียนรายงานว่าไม่มีเตียง (หน่วยปฐมภูมิ คลินิก) นับเป็น 0 เตียง ส่วนที่ไม่ทราบจำนวนเตียงไม่นับเป็น 0 (แยกเป็น “ไม่ทราบ” ลายทแยง)
 - **แห่ง** = หนึ่งรายการของทะเบียน (ชุด Hospital ของ CityMETER production หรือทะเบียน HCODE) ที่เจ้าของอนุมัติเข้าขอบเขต ยังไม่ได้ตรวจภาคสนามว่ายังเปิดอยู่ ชุดข้อมูลเป็น research master ไม่ใช่สำมะโนสถานพยาบาลที่ไม่ซ้ำกัน
@@ -153,8 +153,7 @@ A district opens into its subdistricts: `at=BKK/S/103902`. The codes, the names 
 ## 7. Colour and categorical rules
 
 - Beds → Location Intelligence Profile for LDS 0.9.7 `li.supply` (capacity at hand); records → LDS 0.9.7 `count`. All 41
-  samples by rank among the measured nonzero values being read (owner standing rule “Color scale ขอให้ใช้ 41 scales ตาม
-  LDS เสมอ”), the same HEX on both themes; EVID-05 treatments from the base `dataState`. `npm run check:lds -- --lds
+  samples by rank among the measured nonzero values being read (owner standing rule always use all 41 LDS colour samples), the same HEX on both themes; EVID-05 treatments from the base `dataState`. `npm run check:lds -- --lds
   <base> --li <profile>` compares every shipped value with both source files.
 - Facility groups bind by stable id to `landometer-series-10-v8` with the series shape cue (`js/cues.js#GROUP_SERIES`):
   regional 1 circle · private 2 square · community 3 triangle · public_other 4 diamond · center 7 hexagon · clinic 8 ring ·
@@ -184,10 +183,8 @@ on the terrain (SRTM 30 m via Terrain Tiles on AWS, 3D ground × 1.5).
 
 ## 7c. Campus sites (0.5.2)
 
-Owner request 2026-11-13 09:27, VERBATIM: “ช่วยเช็ค demo ของ hospital แล้ว ทำ campus boundary ให้ครอบคลุมทุกอาคารของแต่ละ รพ ที่เป็น
-กลุ่มอาคาร ในลักษณะเดียวกับที่เราทำแล้วกับ hotel / แล้ว publish ใหม่” — as CityMETER · Hotel's stay sites (Hotel 0.3.6–0.3.10) and
-their automatic source `osm_polygon_auto`. To building the OpenStreetMap side of the helper the owner answered “สร้างเลย
-ครอบคลุมด้วย (Recommended)”; to adding the tab to the research master, “อนุญาต (Recommended)”.
+Owner request 2026-11-13 09:27: review Hospital; apply the Hotel boundary method to include every building in each hospital complex; republish — as CityMETER · Hotel's stay sites (Hotel 0.3.6–0.3.10) and
+their automatic source `osm_polygon_auto`. To building the OpenStreetMap side of the helper the owner answered build the OpenStreetMap component and include full coverage; to adding the tab to the research master, approved a new research master tab.
 
 - **Boundary (research, in the sheet)**: an OpenStreetMap area of the hospital's own, read from Geofabrik's Thailand extract
   with OSM data to 2026-11-12 21:23 UTC (`thailand-latest.osm.pbf`, 330,174,243 bytes, MD5
@@ -384,4 +381,8 @@ Changes to rows, links or names are made in the research sheet itself, then read
 - **A name typed.** The list under the search box is made in the browser from the data of this page (`js/find.js`) and from the names of provinces, districts and subdistricts of CityMETER · Administrative Area (`data/market/names.json`). A name written another way, on the other keyboard layout or with a word one or two keys off is still found; a guess stands apart under its own heading. A press opens the view the name means, and nothing in the data changes.
 - **The building of a pin.** While nothing is open, a close view colours the building each point stands in, else the nearest one within 25 m. Footprints are OpenStreetMap, or CityMETER Building V4 where the unit rules say so. It does not confirm that the place occupies that building. CityMETER’s buildings are waited for 2.5 seconds at most; until they come, or when the service does not answer, OpenStreetMap’s are drawn in their place.
 - **People round a point.** About how many people live within a distance of a point comes from CityMETER · Resident: the registered people of November 2026, shared over the buildings that should be homes, in squares of about 180 m. It is an estimate, rounded to two figures. It says nothing about who passes by, who buys, or tenants and workers registered elsewhere.
-- **Kept places.** A place kept with «เก็บ» stays in the reader's own browser. Nothing is sent anywhere.
+- **Kept places.** A place kept with «เก็บ» stays in the reader's own browser; which place it is, is never sent.
+
+## Counting the use of the page (release 0.8.14)
+
+When the page is left, one line of numbers goes to citymeter.pages.dev itself: which page, its language, a small or a wide screen, opened from another page of the site, by a link or by itself, first time, again or often, the seconds it was on screen, and how many times something was opened, found by typing, shared, kept, compared or followed (`js/shell/tally.js` holds the whole list). There is no name of a place in it, no words typed, no address, no code for a reader or a device, and no cookie; nothing ties one line to another. The lines are kept for up to three months, and totals after that. A line under the answer says so and turns it off for that browser; a browser that asks not to be tracked is not counted, and neither is a copy of the page on another site.

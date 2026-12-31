@@ -2,7 +2,7 @@
   "$schema": "./handoff.schema.json",
   "schemaVersion": "1.5.0",
   "productId": "citymeter-hospital",
-  "productVersion": "0.8.13",
+  "productVersion": "0.8.14",
   "updatedOn": "2026-12-31",
   "documentType": "product-brief",
   "datasetCheckedOn": "2026-11-01",
@@ -27,7 +27,7 @@
     "affiliation filter → its card",
     "charts and table"
   ],
-  "changesSince": "0.1.0 (2026-11-05, owner request “… ขอให้ทำแบบเดียวกันให้กับ CityMETER: Hospital แล้ว publish ที่ github.com/montri-th/hospital …”): first release, built on CityMETER · Hotel 0.3.6 (montri-th/hotel@177e592). Carried over: the district-first 3D map, the Aha model, focus + quiet, province frames, the two-point building camera (Hotel 0.3.2), terrain at hilly sites, building units (Hotel 0.3.0, units reused), icon-first copy without caveats (Hotel 0.3.1), the phone dock (Hotel 0.3.5) and Google actions (Hotel 0.3.3). New: beds as the default measure (a reported 0 is 0, unknown counted apart), eight facility groups, affiliation filter and chart view, a no-beds Aha that offers records, HA/JCI chips, the DIT six-item lab basket with its quintile level, services, the NHSO role, a 5 km comparison set (2 km without beds), licence-class names. Removed: chain logos, recorded prices, retail context, resort sites, terrain facts in panels.",
+  "changesSince": "0.1.0 (2026-11-05, owner request follow the existing demo model and publish CityMETER Hospital): first release, built on CityMETER · Hotel 0.3.6 (montri-th/hotel@177e592). Carried over: the district-first 3D map, the Aha model, focus + quiet, province frames, the two-point building camera (Hotel 0.3.2), terrain at hilly sites, building units (Hotel 0.3.0, units reused), icon-first copy without caveats (Hotel 0.3.1), the phone dock (Hotel 0.3.5) and Google actions (Hotel 0.3.3). New: beds as the default measure (a reported 0 is 0, unknown counted apart), eight facility groups, affiliation filter and chart view, a no-beds Aha that offers records, HA/JCI chips, the DIT six-item lab basket with its quintile level, services, the NHSO role, a 5 km comparison set (2 km without beds), licence-class names. Removed: chain logos, recorded prices, retail context, resort sites, terrain facts in panels.",
   "rowScopes": {
     "scopeRows": "rows after search · group · size · province · affiliation, before any district selection or focus: the comparison base of the Aha, the choropleth, the charts and every rank",
     "baseRows": "scopeRows narrowed by the selected เขต/อำเภอ",
@@ -154,7 +154,7 @@
     "eligibility": "none — totals; ties are never cut (firstAha.ranking)",
     "combined": "Σ focus ÷ the home province’s whole total in the selection (a share, numerator and denominator shown)",
     "notDrawn": "no per-area or per-person ratio: reported beds are not a density, a ratio to population or a market measure",
-    "ramp": "all 41 samples of the family LUT by rank among the measured nonzero values being read (js/scales.js#buildRamp; owner standing rule “Color scale ขอให้ใช้ 41 scales ตาม LDS เสมอ”); map, legend, labels, rank bars and the district chart read one ramp; the matrix has its own ramp over its cells"
+    "ramp": "all 41 samples of the family LUT by rank among the measured nonzero values being read (js/scales.js#buildRamp; owner standing rule always use all 41 LDS colour samples); map, legend, labels, rank bars and the district chart read one ramp; the matrix has its own ramp over its cells"
   },
   "coverageContract": {
     "covered": "every เขต/อำเภอ of the 77 provinces is in the register’s national scope",
@@ -336,7 +336,7 @@
     "nearest": "0.3.2: a facility whose point falls in no outline is framed on the nearest drawn building (cameraContract.buildingView.target) — never joined, counted or listed in “สถานพยาบาลในอาคารนี้”"
   },
   "siteContract": {
-    "release": "0.5.2 (owner 2026-11-13 09:27 “ช่วยเช็ค demo ของ hospital แล้ว ทำ campus boundary ให้ครอบคลุมทุกอาคารของแต่ละ รพ ที่เป็นกลุ่มอาคาร ในลักษณะเดียวกับที่เราทำแล้วกับ hotel / แล้ว publish ใหม่”), as CityMETER · Hotel's stay sites (0.3.6–0.3.10)",
+    "release": "0.5.2 (owner 2026-11-13 09:27 check Hospital, include every campus building within Hotel-style boundaries and republish), as CityMETER · Hotel's stay sites (0.3.6–0.3.10)",
     "data": "data.siteGroups[row] = {pts, n, on, src, url}: one interior point per drawn building of the site (CityMETER Building V4 inside CityMETER units, OpenStreetMap buildings elsewhere), the count, the check date, the boundary_source code and the OSM element as the reference page (urls); meta.siteGroups: tab, rows, buildings, checkedOn, bySource, sources, credits, file {sha256, bytes} of the CSV read back, rule, maxM 1100",
     "source": "the checked rows of 49_SITE_BOUNDARY_CHECK in the research master (scripts/sites.py; scripts/apply-sites.py --sites or scripts/build-data.py --sites); 0.5.2: 353 rows, 10,735 buildings, all osm_polygon_auto (an OpenStreetMap area of the hospital's own, checked by rule, OSM data to 2026-11-12 21:23 UTC)",
     "map": "js/app.js#focusTarget — for a facility with a site, every drawn building whose outline holds one of the points, highlighted, x-rayed and framed together with the pin (js/shell/building-join.js#buildingsAtPoints); a point no outline holds is left out; the massing square round the pin grows to hold the site (siteReach)",
@@ -353,7 +353,7 @@
     "generator": "js/shell/map-style.js (no hosted style URL)",
     "tiles": "https://tiles.openfreemap.org/planet (OpenMapTiles schema)",
     "palette": "--basemap-* tokens of assets/theme.css; data colours never set there",
-    "water": "light: --basemap-water #CFDDE7 (basemap-only, 1.22:1 from the ground) and the shore line water-shore --basemap-shore #B2C7D6 (1.26:1 from the water), drawn above the district fill and beneath footprints and roads; rivers --basemap-water-line; dark: LDS surface.blueTint #18333E with shore #1F3F4C (owner 2026-11-02 “… ดูเหมือนน้ำมากกว่านี้ … แต่ยัง clean and quiet”)"
+    "water": "light: --basemap-water #CFDDE7 (basemap-only, 1.22:1 from the ground) and the shore line water-shore --basemap-shore #B2C7D6 (1.26:1 from the water), drawn above the district fill and beneath footprints and roads; rivers --basemap-water-line; dark: LDS surface.blueTint #18333E with shore #1F3F4C (owner 2026-11-02 make water easier to recognize without adding visual clutter)"
   },
   "massingContract": {
     "cityTier": "basemap building extrusions, quiet, faded with distance from the focus; OpenFreeMap features replaced by CityMETER buildings are hidden (one hashed match) and their buildings outside the focus come back in a context layer drawn the same way",
@@ -373,9 +373,9 @@
     },
     "fitting": "fitPitched (overview, district): flat fit, then zoom out until every outline vertex is inside the padded viewport, then in while it still fits; pitch ≤ 90 − fov/2 − 3",
     "buildingView": {
-      "owner": "2026-10-29 19:47 “อาคารที่เลือก หรือ on focus ให้แสดงด้วยมุมมอง 2-point perspective เสมอ zoom to fit viewport เสมอด้วย”",
+      "owner": "2026-10-29 19:47 always fit selected or focused buildings to the viewport in two-point perspective",
       "module": "js/shell/camera.js#fitBuilding, twoPointBearing, wallAzimuth, occlusionScore, screenBounds (from CityMETER · Shopping centers); js/app.js#frameFocus",
-      "target": "js/app.js#focusTarget — the open building; the building the open facility’s point falls in, else (0.3.2, owner 2026-11-02 “เวลาคลิกที่ poi hotel แล้วต้องแสดง 2-point perspective ของ 3d building mass ทุกกรณีสิ”) the drawn building nearest the facility’s point: js/shell/building-join.js#nearestBuilding — distance from the point to the outline on a local plane, within 300 m (FACILITY_REACH_M), the largest piece within 10 m of the nearest; when nothing is drawn within 300 m the focus tier is loaded once more for 800 m round the point (FACILITY_REACH_FAR_M); legend “อาคารใกล้หมุด”, framed with the point (one zoom step wider, maxZoom 20); a camera choice only, never a join, a count or a located-in claim",
+      "target": "js/app.js#focusTarget — the open building; the building the open facility’s point falls in, else (0.3.2, owner 2026-11-02 always show 3D buildings in two-point perspective when selecting a hotel point) the drawn building nearest the facility’s point: js/shell/building-join.js#nearestBuilding — distance from the point to the outline on a local plane, within 300 m (FACILITY_REACH_M), the largest piece within 10 m of the nearest; when nothing is drawn within 300 m the focus tier is loaded once more for 800 m round the point (FACILITY_REACH_FAR_M); legend “อาคารใกล้หมุด”, framed with the point (one zoom step wider, maxZoom 20); a camera choice only, never a join, a count or a located-in claim",
       "bearing": "dominant wall azimuth + 45°, on the diagonal where the drawn focus buildings (massing.obstaclesNear, 400 m) hide least of it, then the one nearest the current bearing",
       "fit": "eye preset; shift lens (0.3.2, js/shell/camera.js#lensPadding): padding moves the principal point up to the free box’s centre, never below the canvas centre (pitch + fov/2 < 90 keeps the horizon out), so the camera looks straight at the building at pitch 75 on a phone’s strip above the sheet as on a desktop; fit points = the pieces as the focus tier draws them at building zoom (massing.fitPointsOf → js/massing.js#footprintFitPoints: the offset and fillets of zoom 18, ground and roof), never the shape drawn at the starting zoom (up to 3.6 m wider on every side); every one inside the free box (js/app.js#visibleBox: below the toolbar, above the Aha card, legend, chart tray, table or open phone sheet, left of the zoom control), one side filling 94% of it; maxZoom 21 when the building is known (js/shell/camera.js#BUILDING_MAX_ZOOM — Hotel 0.1: stays stand in shophouses and small buildings; the Shopping centers limit 19.5 left a 40 m building at half the box) / 18 while unknown, minZoom 14",
       "unknown": "a 90 m box round the point (12 m tall) framed the same way while the buildings load, and where nothing is drawn within 800 m; the camera turns to the building when it arrives, at most three times, never after a user camera move",
@@ -394,7 +394,7 @@
     "elevationFreeze": "js/shell/maplibre-guard.js#guardElevationFreeze(map, version), 0.3.2: MapLibre 5.6.2 easeTo/flyTo on terrain without freezeElevation leave map._elevationFreeze on (only a gesture or _finalizeElevation clears it), so the render loop stops clamping the centre to the ground and the framed building drifts (seen 2026-11-02: camera 80.97 m vs ground 62.41 m at Sri Panwa); the guard wraps map._afterEase: when the ease ended (not superseded) and no terrain gesture is running, it clears the freeze and sets the centre elevation to the ground; only for version 5.6.2 (tests/maplibre-guard.test.js)"
   },
   "venueXrayContract": {
-    "owner": "2026-10-29 19:47 “เช็คอย่าให้ 3d building mass ตึกอื่นบังอาคารที่กำลังดูอยู่”",
+    "owner": "2026-10-29 19:47 check that other 3D buildings never obscure the building in focus",
     "module": "js/shell/venue-xray.js#installVenueXray(map, {beforeId, toMercator, colors}) → {update(features, {colors}), setEnabled, hitTest(point), dispose, count, enabled, failed} (from CityMETER · Shopping centers / Luxury Brands)",
     "layer": "venue-xray (custom, renderingMode 3d) before place-quarter (js/shell/map-style.js#VENUE_XRAY_BEFORE): drawn over every building and over road names",
     "input": "the features of the building being looked at (massing.featuresOf(target.refs)) with display_height_m / display_base_m; on terrain the roof is lifted by the ground at the piece centroid (as MapLibre lifts fill-extrusions) and the walls go down to the lowest ground under the outline (0.3.2; a fixed 10 m showed through the slope)",
@@ -622,7 +622,7 @@
     "site": "GitHub Pages from main /root",
     "handoff": "dist/CityMETER-Hospital-Developer-Handoff.zip (START_HERE.md, RELEASE_RECEIPT.json, evidence/, source/)",
     "liveCheck": "npm run verify:live",
-    "cacheTag": "?v=20261231-r1 on every entry file and, through the import map in index.html, on every ES module; the frame files take the same tag from import.meta.url; bump it with package.json version (tests/release.test.js); icon fonts inside the stylesheets carry ?v=<first 8 hex of their SHA-256> (tests/icons.test.js)"
+    "cacheTag": "?v=20261231-r5 on every entry file and, through the import map in index.html, on every ES module; the frame files take the same tag from import.meta.url; bump it with package.json version (tests/release.test.js); icon fonts inside the stylesheets carry ?v=<first 8 hex of their SHA-256> (tests/icons.test.js)"
   },
   "namesContract": {
     "shown": "name_th of 02_FACILITIES; a private hospital’s licence class appended by the licence register is left out of the shown name (scripts/build-data.py#display_name, 77 rows)",

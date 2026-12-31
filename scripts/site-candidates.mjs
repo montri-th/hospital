@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Research helper for 49_SITE_BOUNDARY_CHECK of the hospital research master (campus sites, Hospital 0.5.2; owner
-// 2026-11-13 09:27 “ทำ campus boundary ให้ครอบคลุมทุกอาคารของแต่ละ รพ ที่เป็นกลุ่มอาคาร ในลักษณะเดียวกับที่เราทำแล้วกับ hotel”).
+// 2026-11-13 09:27 use Hotel-style boundaries encompassing every building on each hospital campus).
 // Ported from CityMETER · Hotel (scripts/site-candidates.mjs, 0.3.8). Run from the root of a clone of this repo (Node 20+,
 // no packages). It reads the buildings with the same code the demo map uses (js/massing.js, js/shell/mvt.js,
 // js/shell/building-units.js, js/shell/building-join.js), so a point it writes stands inside a building the map draws.
@@ -10,7 +10,7 @@
 //       → sites/<facility_id>/candidates.json · candidates.csv · candidates.png (numbered buildings, north up, pin red)
 //       Inside a CityMETER unit (data/building-units) the buildings are CityMETER Building V4 tiles, as the map draws them.
 //       Elsewhere the map draws OpenStreetMap buildings (OpenFreeMap): --osm-buildings gives their outlines, read from a
-//       dated OpenStreetMap extract (owner 2026-11-13 “สร้างเลย ครอบคลุมด้วย”); without it the helper stops there.
+//       dated OpenStreetMap extract (owner 2026-11-13 build the OpenStreetMap component now with full coverage); without it the helper stops there.
 //   node scripts/site-candidates.mjs row <facility_id> (--site site.geojson [--add 3,7] [--drop 12] | --pick 1,2,5)
 //       --source osm_polygon_auto|osm_polygon+site_layout|dol_parcels+site_layout|site_layout --evidence <https page>
 //       [--main "…"] [--notes "…"] [--by "…"]
@@ -80,7 +80,7 @@ async function candidates() {
   const pieces = [], seen = new Set();
   let requests = 0, basis = 'cm', rule = 'CityMETER Building V4 as the demo map draws it (production building/detailMvt z14, version V4); point = a point well inside the building';
   if (!zoneAt(zones, [lon0, lat0])) {
-    // OpenStreetMap side (owner 2026-11-13 “สร้างเลย ครอบคลุมด้วย”): the map draws OpenStreetMap buildings here
+    // OpenStreetMap side (owner 2026-11-13 build the OpenStreetMap component now with full coverage): the map draws OpenStreetMap buildings here
     // (OpenFreeMap tiles, which the container cannot read); their outlines come from a dated OpenStreetMap extract.
     const file = opt('osm-buildings'), on = opt('osm-date');
     if (!file) fail('the map draws OpenStreetMap buildings at this facility, not CityMETER Building V4 — give --osm-buildings <file> (outlines from a dated OpenStreetMap extract) and --osm-date');

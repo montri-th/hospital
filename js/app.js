@@ -155,8 +155,7 @@ const cssVar = (name, fallback = '') => getComputedStyle(document.documentElemen
 const currentBuilding = () => (state.panel.mode === 'building' ? state.buildingSel : null);
 /**
  * A building and a facility with a point are looked at in two-point perspective (eye), framed to the free part of
- * the map (the Hotel 0.3.2 building camera, owner 2026-11-02: “… ต้องแสดง 2-point perspective ของ 3d building mass
- * ทุกกรณี”).
+ * the map (the Hotel 0.3.2 building camera, owner 2026-11-02: always show 3D building masses in 2-point perspective).
  */
 const twoPoint = () => state.panel.mode === 'building' || (state.panel.mode === 'facility' && hasPoint(rowById(state.panel.id)));
 const cameraPreset = () => presetFor({view3d: state.view3d, mode: state.panel.mode === 'overview' ? 'overview' : 'detail', twoPoint: twoPoint()});
@@ -833,8 +832,7 @@ function panelSpatialSig() {
 }
 
 /**
- * How far round a facility's pin the building camera looks for a building (Hotel 0.3.2, owner 2026-11-02: “เวลาคลิกที่
- * poi … ต้องแสดง 2-point perspective ของ 3d building mass ทุกกรณี”): the massing region of a facility (± m), widened
+ * How far round a facility's pin the building camera looks for a building (Hotel 0.3.2, owner 2026-11-02: always show 3D buildings in 2-point perspective when a POI is selected): the massing region of a facility (± m), widened
  * once for that facility when nothing is drawn within the first reach.
  */
 const FACILITY_REACH_M = 300, FACILITY_REACH_FAR_M = 800;
@@ -946,7 +944,7 @@ const xrayColors = () => ({fill: cssVar('--map-active-layer', '#347DA8'), stroke
 
 /**
  * Highlight, eye-view scene and x-ray of the building being looked at (after every join or selection change).
- * Owner 2026-10-29: “อย่าให้ 3d building mass ตึกอื่นบังอาคารที่กำลังดูอยู่” — the building is drawn over every
+ * Owner 2026-10-29: prevent other 3D buildings from obscuring the building in focus — the building is drawn over every
  * other building (js/shell/venue-xray.js) and the focus buildings standing in front of it turn see-through
  * (js/massing.js#setScene, SCENE.eye).
  */
@@ -1615,7 +1613,7 @@ function updateSpatialLayers() {
   if (!state.loaded) return;
   state.lit?.update();
   // Terrain mode reads the land at hilly sites — also round a building or facility being looked at (Hotel 0.3.0:
-  // “อยากให้เห็นอาคารบนภูมิประเทศ”): the building camera and the x-ray stand on the drawn ground (js/shell/camera.js).
+  // show buildings on the terrain): the building camera and the x-ray stand on the drawn ground (js/shell/camera.js).
   state.terrain?.setEnabled(state.view3d && state.budget.terrain);
   const code = $('province').value, u = unit();
   const provinceRows = provinceScopeRows();
@@ -2019,8 +2017,7 @@ async function startMap() {
 }
 
 /**
- * The building view is 3D (Hotel 0.3.2, owner 2026-11-02: “… ต้องแสดง 2-point perspective ของ 3d building mass
- * ทุกกรณี”): a facility or a building chosen on the flat map turns the map 3D, as the 3D button does (the caller updates the layers and
+ * The building view is 3D (Hotel 0.3.2, owner 2026-11-02: always show 3D building masses in 2-point perspective): a facility or a building chosen on the flat map turns the map 3D, as the 3D button does (the caller updates the layers and
  * frames the building). Returns true when it switched.
  */
 function ensure3d() {
@@ -2032,7 +2029,7 @@ function ensure3d() {
 }
 
 /**
- * A phone's plan view turns 3D where the buildings are (owner 2026-11-11 20:38: “ลอง pan แผนที่ในภูเก็ตอาคาร 3d ไม่แสดงเลย”).
+ * A phone's plan view turns 3D where the buildings are (owner 2026-11-11 20:38: panning across Phuket shows no 3D buildings).
  * Under the open sheet an area or a station is framed flat; the reader who then zoomed to building level saw the
  * buildings from straight above with the 3D button on. Once the map has rested 220 ms after the reader's own move (a
  * move of the page's own that follows a newly opened subject does not count), at
@@ -2075,7 +2072,7 @@ function toggle3d() {
 
 /* ---------- mobile sheet ---------- */
 /**
- * How tall the phone sheet stands (0.7.0, owner 2026-11-11 20:38: “เหลือพื้นที่ให้ดูแผนที่น้อยมาก”): 'peek' for a stay, a
+ * How tall the phone sheet stands (0.7.0, owner 2026-11-11 20:38: too little map space remains visible): 'peek' for a stay, a
  * building, a station or an area — the card's head alone, so the map keeps most of the screen — 'half' for the
  * overview (56 %, as before) and 'full' when the reader opens it. styles.css reads #panel[data-sheet]; the building
  * camera frames again in the strip the sheet leaves (watchFreeBox).
