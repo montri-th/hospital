@@ -1,5 +1,7 @@
 # CityMETER Hospital 0.1.0 — verification
 
+**Release 0.8.13 (2026-12-31, cache tag `20261231-r1`):** citymeter-shell 0.11.0: a name typed opens what it means, every view has a short link to send, a place can be kept and set beside another, and the market section says its findings as cards with the people who live round a point. No data file changes. This demo's own tests pass.
+
 Release 0.1.0 · 2026-11-05 · cache tag `?v=20261105-r1` · built on CityMETER · Hotel 0.3.6 (montri-th/hotel@177e592).
 What was checked, how, and what was not. Snapshot numbers are fixtures of this release.
 
