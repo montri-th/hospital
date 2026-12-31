@@ -142,7 +142,7 @@ test('context from CityMETER Transit: straight-line distances agree with the pub
   assert.ok(checked > 100);
 });
 
-test('campus sites (owner 2026-11-13 “ทำ campus boundary ให้ครอบคลุมทุกอาคารของแต่ละ รพ ที่เป็นกลุ่มอาคาร ในลักษณะเดียวกับที่เราทำแล้วกับ hotel”): a checked site publishes its buildings as points — no boundary, note or checker', () => {
+test('campus sites (owner 2026-11-13 use Hotel-style boundaries encompassing every building on each hospital campus): a checked site publishes its buildings as points — no boundary, note or checker', () => {
   const {raw, data} = load();
   const meta = raw.meta.siteGroups, groups = Object.entries(raw.siteGroups);
   assert.equal(meta.tab, '49_SITE_BOUNDARY_CHECK');

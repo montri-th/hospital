@@ -191,8 +191,7 @@ export function decodeDataset(json, index) {
       rail: c.rail[i] >= 0 ? {station: stations[c.rail[i]], m: c.railM[i]} : null,
       railNext: c.rail2[i] >= 0 ? {station: stations[c.rail2[i]], m: c.rail2M[i]} : null,
     };
-    // The facility's campus site (Hospital 0.5.2, owner 2026-11-13 “ทำ campus boundary ให้ครอบคลุมทุกอาคารของแต่ละ รพ ที่เป็น
-    // กลุ่มอาคาร ในลักษณะเดียวกับที่เราทำแล้วกับ hotel”): the buildings inside its research site boundary, as one interior
+    // The facility's campus site (Hospital 0.5.2, owner 2026-11-13 use the Hotel approach to enclose every building within each hospital campus): the buildings inside its research site boundary, as one interior
     // point each (49_SITE_BOUNDARY_CHECK of the research master); the boundary stays in the sheet.
     const site = siteGroups[k];
     if (site?.pts?.length && row.longitude !== null) {

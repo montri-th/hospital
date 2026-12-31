@@ -5,9 +5,7 @@
  * Actions: select-area · select-facility · select-building · select-station · select-province · filter-aff ·
  * filter-group · set-metric · back · explore-top · clear-focus · open-charts · open-table · clear-filter · leave-area.
  *
- * Copy (carried over from CityMETER · Hotel 0.3.1, owner 2026-11-01: “เรื่องภาษา ขอที่ กระชับอ่านเข้าใจง่าย ใช้ symbol,
- * logo, icon, charts มาช่วยทำให้ text กระชับ … ตรงกับ context ของ ICP ตาม product statement ไม่มี caveats เลย และเป็น
- * ธรรมชาติ”): short Thai in the words of the people choosing a site for care, planning a network or screening an area
+ * Copy (carried over from CityMETER · Hotel 0.3.1, owner 2026-11-01: use clear, natural language suited to the product’s target audience without caveats; shorten text with symbols, logos, icons and charts): short Thai in the words of the people choosing a site for care, planning a network or screening an area
  * (PRODUCT_STATEMENT §2.1: เตียง แห่ง ประเภท สังกัด ระดับ มาตรฐาน ราคาแล็บ คู่เทียบ ใกล้รถไฟฟ้า); pictograms and
  * small bar charts carry what a sentence used to; no caveat on screen. Exactness comes from the names themselves —
  * “เตียงตามทะเบียน”, “ราคาแล็บ 6 รายการ (DIT)”, “HA … ถึง <date>”, a rank “จาก N”, the numerator and denominator of

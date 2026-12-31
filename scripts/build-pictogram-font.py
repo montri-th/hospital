@@ -16,7 +16,7 @@ location_on, building = apartment (Fitness 0.3.0, owner 2026-10-29: icons and
 symbols keep the panel text short); beds = bed, rail = train, meeting = groups,
 compare = compare_arrows (Hotel 0.1.0); rank = leaderboard, date = event,
 distance = straighten (straight line), construction and dataset = database
-(Hotel 0.3.1, owner 2026-11-01 “เรื่องภาษา”); elevation = landscape for the
+(Hotel 0.3.1, owner 2026-11-01 review language use); elevation = landscape for the
 terrain legend (Hotel 0.2.0). Hospital 0.1.0 adds hospital =
 local_hospital (records), service = medical_services, accredit = verified,
 lab = science, network = hub (the NHSO service network), level = stairs (the
@@ -44,7 +44,7 @@ GLYPHS = {
     'rail': ('train', 0xE570),
     'meeting': ('groups', 0xF233),
     'compare': ('compare_arrows', 0xE915),
-    # Hotel 0.3.1 (owner 2026-11-01, “เรื่องภาษา … ใช้ symbol, logo, icon, charts มาช่วยทำให้ text กระชับ”): ranks,
+    # Hotel 0.3.1 (owner 2026-11-01, shorten copy with symbols, logos, icons and charts): ranks,
     # the date and the dataset of the provenance line, straight-line distances and stations under construction.
     'rank': ('leaderboard', 0xF20C),
     'date': ('event', 0xE878),

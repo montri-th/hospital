@@ -1,6 +1,6 @@
 /**
  * Facility labels near the middle of the view and the hover card (carried over from CityMETER · Hotel 0.2.0: names
- * of the important points near the middle of the view, “ใช้ symbol, icon แทน text ยาว ๆ โดยเฉพาะป้ายใน map”).
+ * of the important points near the middle of the view, replace lengthy text with symbols or icons, especially on maps).
  *
  * From LABEL_MIN_ZOOM, the focus rows whose point lies in the central ellipse of the visible map (CENTRE_SHARE of its
  * half-width and half-height) compete for a short label: the group cue, a short name (type words abbreviated:

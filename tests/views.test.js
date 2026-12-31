@@ -49,7 +49,7 @@ test('every panel view ends with one provenance line — dataset · source · da
       assert.ok(/ขอบเขต \S/.test(t), `${name}: boundary`);
       assert.ok(html.includes('<span class="prov-part prov-method"><a href="DATA_METHOD.md"'), `${name}: the method link`);
       assert.equal((html.match(/class="hint panel-foot provenance"/g) || []).length, 1, `${name}: exactly one provenance line`);
-      // Owner rule carried over from Hotel 0.3.1: “ไม่มี caveats เลย” — exactness comes from names, numerators and
+      // Owner rule carried over from Hotel 0.3.1: omit all on-screen caveats — exactness comes from names, numerators and
       // denominators, and the provenance.
       assert.ok(!/ไม่ใช่|ยังไม่ได้ตรวจ|อาจเป็น|ไม่ได้แปลว่า|ยืนยันแล้ว|ค่าประมาณ|นับในยอดรวม|ข้อจำกัด/.test(t), `${name}: no caveat on screen — ${(t.match(/.{0,40}(ไม่ใช่|ยังไม่ได้ตรวจ|อาจเป็น|ไม่ได้แปลว่า|ยืนยันแล้ว|ค่าประมาณ|นับในยอดรวม|ข้อจำกัด).{0,40}/) || [''])[0]}`);
       assert.ok(!/ตั้งอยู่ใน|ส่วนแบ่งตลาด|อัตราครองเตียง|รายได้|ความหนาแน่น|ต่อประชากร|คุณภาพดี|อันดับคุณภาพ/.test(t), `${name}: no located-inside, share, occupancy, revenue, density, per-capita or quality-rank claim`);
@@ -199,7 +199,7 @@ test('Google actions: public names and points only, https, the question of the v
   assert.deepEqual(acts.map(a => a.id), ['ai', 'maps', 'streetview']);
   assert.ok(acts.every(a => a.href.startsWith('https://www.google.com/')));
   assert.ok(decodeURIComponent(acts[0].href).includes('รับสิทธิบัตรทองประกันสังคมหรือประกันสุขภาพไหม'));
-  // Hotel 0.3.3 (owner 2026-11-02 “ทำให้มันตอบทันเลยได้มั้ย”): a plain Google Search, answered at the top by Google's AI
+  // Hotel 0.3.3 (owner 2026-11-02 provide an immediate answer if possible): a plain Google Search, answered at the top by Google's AI
   // Overview — a link straight into AI Mode (udm=50) stops at Google's “Continue with this search?” from another site.
   const all = [acts, contextActions({kind: 'area', area: {place: 'เขตราชเทวี', province: 'กรุงเทพมหานคร'}}),
     contextActions({kind: 'station', station: {name: 'อนุสาวรีย์ชัยสมรภูมิ', lines: ['สุขุมวิท']}}),
