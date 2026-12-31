@@ -84,6 +84,7 @@ import {installLitPlaces} from './shell/lit-places.js';
 import {LOOK} from './look.js';
 import * as FIND from './find.js';
 import {createMarket} from './shell/market.js';
+import {zoneOpen, watchZone} from './shell/zones.js';
 import {pageFreshness} from './shell/fresh-line.js';
 
 const freshness = pageFreshness();        // which source waits for its next round (data/freshness.json)
@@ -275,7 +276,7 @@ function update({fit = false} = {}) {
   openLevel(area);
   state.baseRows = state.selectedSub && state.subLevel ? state.subLevel.rowsOf(state.selectedSub) : area ? state.scopeRows.filter(r => r.area === area.id) : state.scopeRows;
   state.insight = summarizeAreaInsight(state.scopeRows, state.index, {metric: state.metric});
-  state.focusIds = state.focusAreaIds.length ? state.focusAreaIds : (state.autoFocus && !area && !station ? state.insight.areaIds : []);
+  state.focusIds = state.focusAreaIds.length ? state.focusAreaIds : (state.autoFocus && !zoneOpen() && !area && !station ? state.insight.areaIds : []);
   state.rows = state.focusIds.length ? filterAreaRows(state.baseRows, new Set(state.focusIds)) : state.baseRows;
   state.stationProfile = station ? buildStationProfile(station, {scopeRows: state.scopeRows, groups: state.data.groups, metric: state.metric}) : null;
   state.page = 0;
@@ -2348,6 +2349,8 @@ async function init() {
     wireEvents();
     // A name typed opens what it names (js/shell/finder.js; the names of this page: js/find.js).
     state.finder = installFinder({register: FIND, context: () => ({data: state.data, index: state.index}), rows: text => filterRows(state.data.rows, {...values(), search: text}).length, unit: 'แห่ง'});
+    // A neighbourhood of this kind lies over the view: every place it counts is on the map, whatever the page put in focus by itself.
+    watchZone(() => { update(); });
     // A link to a district or a subdistrict waits a moment for the outlines of its province, so the page opens on it.
     if (state.selectedArea) await Promise.race([subs.ensure(state.selectedArea), new Promise(resolve => setTimeout(resolve, OUTLINES_WAIT_MS))]);
     onOutlines.ready = true;
